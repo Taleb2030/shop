@@ -1,0 +1,100 @@
+{
+  "app": {
+    "name": "Gestion de boutique"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "back": "Retour",
+    "signOut": "Se déconnecter"
+  },
+  "language": {
+    "label": "Langue",
+    "ar": "العربية",
+    "en": "English",
+    "fr": "Français"
+  },
+  "roles": {
+    "owner": "Propriétaire",
+    "employee": "Vendeur"
+  },
+  "login": {
+    "title": "Connexion",
+    "shopCode": "Code de la boutique",
+    "shopCodeHint": "Le code donné par Mauri-Alpha, par ex. nour",
+    "next": "Suivant",
+    "checking": "Vérification…",
+    "changeShop": "Changer de boutique",
+    "whoAreYou": "Qui êtes-vous ?",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "signingIn": "Connexion…",
+    "transferTitle": "Ce compte est ouvert sur un autre appareil",
+    "transferQuestion": "Voulez-vous transférer la session sur cet appareil ? L'autre appareil sera déconnecté.",
+    "transferYes": "Oui, transférer la session ici",
+    "transferNo": "Non, annuler",
+    "notice": {
+      "device_replaced": "Votre session a été transférée sur un autre appareil ; vous avez été déconnecté ici."
+    }
+  },
+  "password": {
+    "title": "Choisissez un nouveau mot de passe",
+    "explain": "Votre mot de passe actuel est temporaire. Choisissez un nouveau mot de passe que vous seul connaissez.",
+    "new": "Nouveau mot de passe",
+    "confirm": "Répétez le mot de passe",
+    "hint": "Au moins 6 caractères",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…"
+  },
+  "locked": {
+    "title": "Abonnement de la boutique arrêté",
+    "expired": "L'abonnement de la boutique a expiré. Vos données sont conservées telles quelles et ne seront pas touchées. Contactez Mauri-Alpha pour renouveler.",
+    "suspended": "L'abonnement de la boutique est suspendu. Vos données sont conservées telles quelles et ne seront pas touchées. Contactez Mauri-Alpha.",
+    "call": "Appeler",
+    "whatsapp": "WhatsApp"
+  },
+  "home": {
+    "welcome": "Bonjour {name}",
+    "setupMode": "Mode configuration : saisissez le stock et les anciennes dettes, puis appuyez sur « Commencer ».",
+    "comingSoon": "Les écrans (stock, ventes, dettes…) seront construits dans les prochaines phases."
+  },
+  "paymentMethods": {
+    "cash": "Espèces",
+    "bankily": "Bankily",
+    "masrvi": "Masrvi",
+    "sedad": "Sedad",
+    "debt": "Crédit",
+    "trade_in": "Téléphone en échange",
+    "loan_offset": "Retenue sur avance"
+  },
+  "expenseCategories": {
+    "rent": "Loyer",
+    "electricity": "Électricité",
+    "lunch": "Déjeuner",
+    "salaries": "Salaires",
+    "phone_credit": "Crédit téléphonique",
+    "transport": "Transport",
+    "other": "Autre"
+  },
+  "errors": {
+    "not_authenticated": "Veuillez vous connecter.",
+    "shop_not_found": "Aucune boutique avec ce code. Vérifiez le code et réessayez.",
+    "invalid_credentials": "Mot de passe incorrect.",
+    "attempts_left": "Il reste {count} tentatives avant le verrouillage temporaire du compte.",
+    "account_locked": "Le compte est temporairement verrouillé après trop de tentatives. Réessayez dans {minutes} minutes.",
+    "too_many_requests": "Trop de tentatives en peu de temps. Patientez un peu et réessayez.",
+    "password_too_short": "Mot de passe : au moins 6 caractères.",
+    "password_mismatch": "Les deux mots de passe ne correspondent pas.",
+    "same_password": "Choisissez un mot de passe différent du mot de passe temporaire.",
+    "network": "Connexion impossible. Vérifiez internet et réessayez.",
+    "shop_locked": "L'abonnement de la boutique a expiré ou est suspendu. Aucune nouvelle opération ne peut être enregistrée.",
+    "forbidden": "Vous n'avez pas l'autorisation pour cette opération.",
+    "device_replaced": "Votre session a été transférée sur un autre appareil.",
+    "password_change_required": "Vous devez d'abord changer le mot de passe temporaire.",
+    "shop_not_started": "La boutique n'a pas encore démarré.",
+    "shop_already_started": "La boutique a démarré ; cette opération n'est disponible qu'en mode configuration.",
+    "opening_balance_locked": "Les soldes d'ouverture sont verrouillés après le démarrage. Corrigez les écarts par le rapprochement.",
+    "system_payment_method_cannot_be_deleted": "Les moyens de paiement du système ne peuvent pas être supprimés.",
+    "model_not_available": "Ce modèle n'est pas disponible pour votre boutique.",
+    "unknown": "Une erreur inattendue s'est produite."
+  }
+}

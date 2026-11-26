@@ -1,0 +1,100 @@
+{
+  "app": {
+    "name": "Shop Manager"
+  },
+  "common": {
+    "loading": "Loading…",
+    "back": "Back",
+    "signOut": "Sign out"
+  },
+  "language": {
+    "label": "Language",
+    "ar": "العربية",
+    "en": "English",
+    "fr": "Français"
+  },
+  "roles": {
+    "owner": "Owner",
+    "employee": "Seller"
+  },
+  "login": {
+    "title": "Sign in",
+    "shopCode": "Shop code",
+    "shopCodeHint": "The code Mauri-Alpha gave you, e.g. nour",
+    "next": "Next",
+    "checking": "Checking…",
+    "changeShop": "Change shop",
+    "whoAreYou": "Who are you?",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "transferTitle": "This account is open on another device",
+    "transferQuestion": "Do you want to move the session to this device? The other device will be signed out.",
+    "transferYes": "Yes, move the session here",
+    "transferNo": "No, cancel",
+    "notice": {
+      "device_replaced": "Your session was moved to another device, so you were signed out here."
+    }
+  },
+  "password": {
+    "title": "Choose a new password",
+    "explain": "Your current password is temporary. Choose a new password that only you know.",
+    "new": "New password",
+    "confirm": "Repeat the password",
+    "hint": "At least 6 characters",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "locked": {
+    "title": "Shop subscription stopped",
+    "expired": "The shop subscription has expired. Your data is kept as it is and will not be touched. Contact Mauri-Alpha to renew.",
+    "suspended": "The shop subscription is suspended. Your data is kept as it is and will not be touched. Contact Mauri-Alpha.",
+    "call": "Call",
+    "whatsapp": "WhatsApp"
+  },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "setupMode": "Setup mode: enter your stock and old debts, then press “Start working”.",
+    "comingSoon": "Screens (stock, sales, debts…) are built in the next phases."
+  },
+  "paymentMethods": {
+    "cash": "Cash",
+    "bankily": "Bankily",
+    "masrvi": "Masrvi",
+    "sedad": "Sedad",
+    "debt": "Debt",
+    "trade_in": "Trade-in phone",
+    "loan_offset": "Advance deduction"
+  },
+  "expenseCategories": {
+    "rent": "Rent",
+    "electricity": "Electricity",
+    "lunch": "Lunch",
+    "salaries": "Salaries",
+    "phone_credit": "Phone credit",
+    "transport": "Transport",
+    "other": "Other"
+  },
+  "errors": {
+    "not_authenticated": "Please sign in.",
+    "shop_not_found": "No shop has this code. Check the code and try again.",
+    "invalid_credentials": "Wrong password.",
+    "attempts_left": "{count} attempts left before the account is temporarily locked.",
+    "account_locked": "The account is temporarily locked after too many wrong attempts. Try again in {minutes} minutes.",
+    "too_many_requests": "Too many attempts in a short time. Wait a little and try again.",
+    "password_too_short": "Password: at least 6 characters.",
+    "password_mismatch": "The two passwords do not match.",
+    "same_password": "Choose a password different from the temporary one.",
+    "network": "Could not connect. Check the internet and try again.",
+    "shop_locked": "The shop subscription has expired or is suspended. New operations cannot be recorded.",
+    "forbidden": "You do not have permission for this operation.",
+    "device_replaced": "Your session was moved to another device.",
+    "password_change_required": "You must change the temporary password first.",
+    "shop_not_started": "The shop has not started yet.",
+    "shop_already_started": "The shop has started; this is only available in setup mode.",
+    "opening_balance_locked": "Opening balances are locked after starting. Correct differences through reconciliation.",
+    "system_payment_method_cannot_be_deleted": "System payment methods cannot be deleted.",
+    "model_not_available": "This model is not available to your shop.",
+    "unknown": "An unexpected error occurred."
+  }
+}

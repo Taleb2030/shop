@@ -1,0 +1,26 @@
+{
+  "name": "phone-shops",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:shop": "npm run dev -w shop",
+    "dev:admin": "npm run dev -w admin",
+    "build": "npm run build -w shop && npm run build -w admin",
+    "test": "npm run test:core && npm run test:db",
+    "test:core": "node --test \"packages/core/src/**/*.test.ts\"",
+    "test:db": "node --test \"supabase/tests/**/*.test.mjs\"",
+    "db:bundle": "npm run db:bundle:1 && npm run db:bundle:2 && npm run db:bundle:3",
+    "db:bundle:1": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-1-foundation.sql --from 20261126000001 --to 20261126000011",
+    "db:bundle:2": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-2-admin-create-shop.sql --from 20261126000012 --to 20261126000012",
+    "db:bundle:3": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-3-login.sql --from 20261126000013 --to 20261126000013"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "app": {
+    "name": "لوحة Mauri-Alpha"
+  },
+  "common": {
+    "loading": "جارٍ التحميل…",
+    "signOut": "تسجيل الخروج",
+    "back": "رجوع",
+    "optional": "اختياري",
+    "currency": "{amount} أوقية"
+  },
+  "login": {
+    "title": "الدخول إلى اللوحة",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "دخول",
+    "submitting": "جارٍ الدخول…"
+  },
+  "shops": {
+    "title": "المحلات",
+    "create": "إنشاء محل",
+    "empty": "لا توجد محلات بعد.",
+    "count": "عدد المحلات: {count}",
+    "loginCode": "رمز الدخول",
+    "owner": "المالك",
+    "city": "المدينة",
+    "trialEnds": "نهاية التجربة",
+    "paidUntil": "مدفوع حتى",
+    "monthlyPrice": "السعر الشهري",
+    "createdAt": "تاريخ الإنشاء"
+  },
+  "status": {
+    "trial": "تجربة",
+    "active": "نشط",
+    "expired": "منتهٍ",
+    "suspended": "موقوف"
+  },
+  "createShop": {
+    "title": "إنشاء محل",
+    "name": "اسم المحل بالعربية",
+    "loginCode": "رمز الدخول",
+    "loginCodeHint": "من 3 إلى 20 حرفاً لاتينياً صغيراً أو رقماً، مثل nour",
+    "ownerName": "اسم المالك",
+    "ownerPhone": "هاتف المالك",
+    "ownerPhoneHint": "8 أرقام",
+    "city": "المدينة",
+    "trialDays": "مدة التجربة (أيام)",
+    "monthlyPrice": "السعر الشهري (أوقية)",
+    "tempPassword": "كلمة المرور المؤقتة",
+    "tempPasswordHint": "6 أحرف على الأقل. سيُطلب من المالك تغييرها عند أول دخول.",
+    "showPassword": "إظهار",
+    "hidePassword": "إخفاء",
+    "submit": "إنشاء المحل",
+    "submitting": "جارٍ الإنشاء…",
+    "successTitle": "تم إنشاء المحل",
+    "successCodeLabel": "رمز الدخول:",
+    "successHint": "أعطِ المالك رمز الدخول وكلمة المرور المؤقتة. سيُطلب منه تغييرها عند أول دخول. كلمة المرور لا تُحفظ ولا تُعرض مرة أخرى.",
+    "createAnother": "إنشاء محل آخر",
+    "backToList": "العودة إلى القائمة"
+  },
+  "errors": {
+    "not_authenticated": "يجب تسجيل الدخول.",
+    "invalid_credentials": "البريد أو كلمة المرور غير صحيحة.",
+    "not_platform_admin": "هذا الحساب ليس من Mauri-Alpha.",
+    "forbidden": "ليست لديك صلاحية لهذه العملية.",
+    "invalid_request": "الطلب غير صالح.",
+    "invalid_shop_name": "اكتب اسم المحل.",
+    "invalid_login_code": "رمز الدخول: من 3 إلى 20 حرفاً لاتينياً صغيراً أو رقماً فقط.",
+    "login_code_taken": "رمز الدخول مستعمل لمحل آخر.",
+    "invalid_owner_name": "اكتب اسم المالك.",
+    "invalid_owner_phone": "هاتف المالك: 8 أرقام.",
+    "invalid_trial_days": "مدة التجربة: عدد أيام صحيح (0 أو أكثر).",
+    "invalid_monthly_price": "السعر الشهري: عدد صحيح بالأوقية (0 أو أكثر).",
+    "password_too_short": "كلمة المرور المؤقتة: 6 أحرف على الأقل.",
+    "owner_already_assigned": "حساب المالك مرتبط بمحل آخر.",
+    "auth_create_failed": "تعذّر إنشاء حساب المالك. حاول مرة أخرى.",
+    "server_misconfigured": "إعدادات الخادم ناقصة.",
+    "network": "تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.",
+    "unknown": "حدث خطأ غير متوقع."
+  }
+}

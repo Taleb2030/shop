@@ -1,0 +1,78 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useI18n } from "@/i18n/I18nProvider";
+import { loadSession, routeFor, signOut, signOutReplaced, type SessionInfo } from "./session";
+
+const HEARTBEAT_MS = 60_000;
+
+/**
+ * يحمي صفحات التطبيق بعد الدخول. page هي الصفحة الحالية؛ إن كان مكان المستخدم غيرها يُعاد توجيهه:
+ * - بلا جلسة ← /login
+ * - نُقلت الجلسة إلى جهاز آخر ← خروج + /login مع رسالة
+ * - كلمة مرور مؤقتة ← /change-password
+ * - محل منتهٍ أو موقوف ← /locked
+ * يُعاد الفحص كل دقيقة وعند العودة إلى التطبيق، فيخرج الجهاز القديم بعد نقل الجلسة.
+ */
+export function useSession(page: "/" | "/change-password" | "/locked") {
+  const router = useRouter();
+  const { locale, setLocale } = useI18n();
+  const [session, setSession] = useState<SessionInfo | null>(null);
+  const localeRef = useRef(locale);
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const run = async () => {
+      let state;
+      try {
+        state = await loadSession();
+      } catch {
+        return; // بلا إنترنت: نبقى حيث نحن
+      }
+      if (cancelled) return;
+      if (state.kind === "signed_out") {
+        await signOut();
+        router.replace("/login");
+        return;
+      }
+      if (state.kind === "device_replaced") {
+        await signOutReplaced();
+        router.replace("/login");
+        return;
+      }
+      const s = state.session;
+      // لغة المستخدم المحفوظة في حسابه (القسم 11.4)
+      if (s.staff.locale !== localeRef.current) setLocale(s.staff.locale);
+      const target = routeFor(s);
+      if (target !== page) {
+        router.replace(target);
+        return;
+      }
+      setSession(s);
+    };
+
+    void run();
+    const timer = window.setInterval(() => void run(), HEARTBEAT_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void run();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [page, router, setLocale]);
+
+  const logout = useCallback(async () => {
+    await signOut();
+    router.replace("/login");
+  }, [router]);
+
+  return { session, logout };
+}
