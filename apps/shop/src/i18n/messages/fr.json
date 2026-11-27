@@ -70,7 +70,7 @@
   "home": {
     "welcome": "Bonjour {name}",
     "setupMode": "Mode configuration : saisissez le stock et les anciennes dettes, puis appuyez sur « Commencer ».",
-    "comingSoon": "Les dettes, les retours et l’argent seront construits dans les prochaines phases.",
+    "comingSoon": "L’argent (dépenses, services, soldes et rapprochement) est construit dans la prochaine phase.",
     "enterPhones": "Saisir des téléphones",
     "receivePhones": "Recevoir des téléphones",
     "phonesCount": "{count} téléphones en stock",
@@ -94,7 +94,8 @@
     "storage": "Stockage",
     "save": "Ajouter le modèle",
     "emptyList": "La liste est vide. Ajoutez le modèle dont vous avez besoin.",
-    "noMatch": "Aucun modèle de ce nom. Ajoutez-le comme modèle manquant."
+    "noMatch": "Aucun modèle de ce nom. Ajoutez-le comme modèle manquant.",
+    "added": "Modèle ajouté ✓"
   },
   "customers": {
     "name": "Nom du client",
@@ -201,7 +202,30 @@
     "originalDateHint": "Si vide, la dette prend la date de « Commencer ».",
     "dateAtStart": "Datée au démarrage",
     "delete": "Supprimer cette dette",
-    "confirmDelete": "Supprimer définitivement la dette ? Possible seulement en mode configuration."
+    "confirmDelete": "Supprimer définitivement la dette ? Possible seulement en mode configuration.",
+    "title": "Dettes",
+    "totalOpen": "Total des dettes",
+    "overdueCustomers": "Clients en retard",
+    "search": "Rechercher par nom ou téléphone",
+    "noneOpen": "Aucune dette ouverte.",
+    "countDebts": "{count} dettes",
+    "overdue": "En retard",
+    "creditShort": "Solde {amount}",
+    "recordPayment": "Enregistrer un paiement",
+    "openDebts": "Dettes ouvertes",
+    "kinds": {
+      "sale": "Vente",
+      "opening": "Dette d’ouverture",
+      "loan": "Avance"
+    },
+    "dueOn": "échéance {date}",
+    "of": "sur {amount}",
+    "history": "Opérations",
+    "paidTo": "Payé par",
+    "paid": "Paiement de {paid} enregistré.",
+    "paidWithDeposit": "Paiement de {paid} enregistré ; le surplus de {deposit} a été ajouté au solde du client.",
+    "oldestFirst": "Total {total}. Le paiement va d’abord à la dette la plus ancienne.",
+    "extraAsDeposit": "Le montant au-delà de la dette ({amount}) est gardé comme solde du client."
   },
   "start": {
     "explain": "Saisissez l'argent disponible maintenant dans chaque moyen de paiement : les espèces en caisse et le solde de chaque application.",
@@ -220,7 +244,8 @@
     "sedad": "Sedad",
     "debt": "Crédit",
     "trade_in": "Téléphone en échange",
-    "loan_offset": "Retenue sur avance"
+    "loan_offset": "Retenue sur avance",
+    "customer_credit": "Solde du client"
   },
   "expenseCategories": {
     "rent": "Loyer",
@@ -284,7 +309,21 @@
     "customer_already_set": "Cette vente a déjà un client.",
     "customer_name_or_phone_required": "Saisissez un numéro ou un nom.",
     "receipt_failed": "Impossible de préparer le PDF. Réessayez.",
-    "invalid_request": "Requête invalide."
+    "invalid_request": "Requête invalide.",
+    "void_reason_required": "Saisissez le motif.",
+    "amount_exceeds_debt": "Le montant dépasse la dette. Le solde du client ne paie pas plus que la dette.",
+    "insufficient_credit": "Solde du client insuffisant.",
+    "customer_required_for_credit": "Choisissez le client pour utiliser son solde.",
+    "empty_return": "Choisissez au moins un produit.",
+    "trade_in_sale_full_return_only": "Une vente avec échange est retournée en entier.",
+    "return_exceeds_sold": "Plus que ce qui reste de la vente.",
+    "void_returns_first": "Cette vente a un retour. Annulez d’abord le retour.",
+    "void_debt_payments_first": "Une partie de la dette de cette vente a été payée. Annulez d’abord le paiement.",
+    "trade_in_phone_sold": "Le téléphone de l’échange a été vendu, la vente ne peut pas être annulée.",
+    "void_not_supported": "Cette opération ne s’annule pas ici.",
+    "returned_item_sold": "Le produit retourné a été revendu : {value}",
+    "credit_already_used": "Ce solde a été utilisé. Annulez d’abord ce qui l’a utilisé.",
+    "model_fields_required": "Saisissez la marque, le modèle et le stockage."
   },
   "sale": {
     "title": "Vendre",
@@ -349,5 +388,52 @@
     "paidFrom": "Payé depuis",
     "seller": "Enregistrer le vendeur (facultatif)",
     "confirm": "Confirmer l’achat"
+  },
+  "credit": {
+    "balance": "Solde du client",
+    "deposit": "Dépôt",
+    "withdraw": "Retrait",
+    "paidFrom": "Payé depuis",
+    "depositHint": "Argent que le client laisse à la boutique (épargne). Pas un bénéfice ; il peut le retirer ou acheter avec.",
+    "deposited": "{amount} déposé sur le solde du client.",
+    "withdrawn": "Le client a retiré {amount}.",
+    "types": {
+      "debt_payment": "Paiement de dette",
+      "customer_deposit": "Dépôt",
+      "customer_withdrawal": "Retrait",
+      "sale_payment": "Vente payée avec le solde",
+      "refund": "Retour remboursé sur le solde"
+    }
+  },
+  "void": {
+    "title": "Annuler l’opération",
+    "action": "Annuler",
+    "confirm": "Confirmer l’annulation",
+    "reason": "Motif",
+    "reasonHint": "Obligatoire, par ex. montant erroné ou saisie en double.",
+    "voidedBecause": "Annulée : {reason}",
+    "done": "Opération annulée.",
+    "transactionHint": "Annuler « {type} » de {amount}. Rien n’est supprimé ; elle est marquée annulée et son effet est inversé.",
+    "saleTitle": "Annuler la vente",
+    "saleHint": "Seulement pour corriger une erreur de saisie (le client a rapporté le produit ? utilisez « Retour »). Tout est inversé : stock, dette et paiements.",
+    "returnTitle": "Annuler le retour",
+    "returnHint": "Pour corriger un retour saisi par erreur : les produits redeviennent vendus, la dette revient, le remboursement est annulé."
+  },
+  "return": {
+    "title": "Retour",
+    "fullOnly": "Cette vente comporte un échange, elle est retournée en entier.",
+    "alreadyReturned": "{count} déjà retourné(s)",
+    "inWarranty": "Sous garantie ✓ (jusqu’au {date})",
+    "warrantyEnded": "Garantie expirée ✗ ({date})",
+    "select": "Retourner ce produit",
+    "value": "Valeur retournée",
+    "debtCancelled": "Dette annulée",
+    "refund": "Remboursé au client",
+    "refundFrom": "Remboursé depuis",
+    "tradeBack": "Le client récupère son ancien téléphone : {label} (IMEI {imei})",
+    "tradeSold": "L’ancien téléphone a été vendu, sa valeur est remboursée en argent ({amount}).",
+    "tradeBackShort": "Ancien téléphone rendu",
+    "confirm": "Confirmer le retour",
+    "history": "Retours"
   }
 }
