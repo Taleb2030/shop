@@ -15,7 +15,8 @@
     "delete": "Supprimer",
     "remove": "Retirer",
     "close": "Fermer",
-    "note": "Note"
+    "note": "Note",
+    "done": "Terminé"
   },
   "language": {
     "label": "Langue",
@@ -69,7 +70,7 @@
   "home": {
     "welcome": "Bonjour {name}",
     "setupMode": "Mode configuration : saisissez le stock et les anciennes dettes, puis appuyez sur « Commencer ».",
-    "comingSoon": "Les ventes, les dettes et l'argent seront construits dans les prochaines phases.",
+    "comingSoon": "Les dettes, les retours et l’argent seront construits dans les prochaines phases.",
     "enterPhones": "Saisir des téléphones",
     "receivePhones": "Recevoir des téléphones",
     "phonesCount": "{count} téléphones en stock",
@@ -268,6 +269,85 @@
     "missing_balance": "Saisissez le solde de chaque moyen de paiement (0 accepté).",
     "invalid_balances": "Soldes d'ouverture invalides.",
     "not_found": "Élément introuvable. Actualisez la page.",
-    "unknown": "Une erreur inattendue s'est produite."
+    "unknown": "Une erreur inattendue s'est produite.",
+    "empty_sale": "Ajoutez au moins un produit.",
+    "insufficient_stock": "Quantité insuffisante en stock : {value}",
+    "tax_method_required": "Saisissez le montant de la taxe et choisissez le moyen utilisé.",
+    "invalid_warranty": "Choisissez une date de garantie (aujourd’hui ou après).",
+    "payments_mismatch": "Les paiements doivent égaler le total de la vente.",
+    "phone_not_in_stock": "Ce téléphone n’est pas en stock : {value}",
+    "duplicate_phone": "Téléphone déjà ajouté : {value}",
+    "invalid_payment_method": "Moyen de paiement indisponible.",
+    "duplicate_payment_method": "Chaque moyen de paiement une seule fois.",
+    "trade_in_required": "Saisissez les infos de l’ancien téléphone.",
+    "trade_in_payment_required": "Ajoutez une ligne « Téléphone en échange » au paiement.",
+    "customer_already_set": "Cette vente a déjà un client.",
+    "customer_name_or_phone_required": "Saisissez un numéro ou un nom.",
+    "receipt_failed": "Impossible de préparer le PDF. Réessayez.",
+    "invalid_request": "Requête invalide."
+  },
+  "sale": {
+    "title": "Vendre",
+    "pickPhone": "Choisir un téléphone en stock",
+    "pickAccessory": "Ajouter un accessoire",
+    "empty": "Scannez l’IMEI du téléphone, ou choisissez dans le stock.",
+    "added": "Ajouté : {value}",
+    "price": "Prix réel",
+    "unitPrice": "Prix par pièce",
+    "suggested": "Prix conseillé : {price}",
+    "warranty": "Garantie",
+    "warranty1Month": "1 mois",
+    "warranty3Months": "3 mois",
+    "warrantyDate": "Autre date",
+    "taxPaidByShop": "Taxe téléphone (payée par la boutique)",
+    "taxAmount": "Montant de la taxe",
+    "taxMethod": "Payée depuis",
+    "payments": "Paiement",
+    "reference": "Référence du transfert",
+    "tradeInDetails": "Saisir les infos de l’ancien téléphone",
+    "tradeInTitle": "Ancien téléphone (échange)",
+    "tradeInHint": "Le téléphone du client entre en stock comme occasion, avec la valeur de la ligne « Téléphone en échange » comme coût.",
+    "balanced": "Le paiement correspond au total ✓",
+    "remaining": "Reste : {amount}",
+    "overpaid": "Le paiement dépasse le total de {amount}",
+    "addCustomer": "Ajouter un client",
+    "debtCustomer": "Client (obligatoire avec crédit)",
+    "dueDate": "Échéance",
+    "debtNote": "Note du crédit",
+    "confirm": "Confirmer la vente · {amount}",
+    "newSale": "Nouvelle vente"
+  },
+  "sales": {
+    "title": "Dernières ventes",
+    "none": "Aucune vente pour l’instant."
+  },
+  "receipt": {
+    "title": "Reçu",
+    "number": "Reçu n° {no}",
+    "seller": "Vendeur : {name}",
+    "customer": "Client",
+    "status": {
+      "completed": "Terminée",
+      "partially_returned": "Partiellement retournée",
+      "returned": "Retournée",
+      "voided": "Annulée"
+    },
+    "warrantyUntil": "Garantie jusqu’au {date}",
+    "total": "Total",
+    "debtRemaining": "Reste à payer (crédit)",
+    "share": "Partager (WhatsApp…)",
+    "savePdf": "Enregistrer le PDF",
+    "preparing": "Préparation du PDF…",
+    "saveCustomer": "Enregistrer le client",
+    "saveCustomerHint": "Un numéro de téléphone suffit ; le nom est facultatif."
+  },
+  "buyUsed": {
+    "title": "Acheter un téléphone d’occasion",
+    "hint": "Auprès d’un client : il entre en stock au prix payé, et l’argent sort du moyen choisi.",
+    "saved": "Achat enregistré ({amount}). Le téléphone est maintenant en stock.",
+    "price": "Montant payé",
+    "paidFrom": "Payé depuis",
+    "seller": "Enregistrer le vendeur (facultatif)",
+    "confirm": "Confirmer l’achat"
   }
 }

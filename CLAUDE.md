@@ -35,7 +35,9 @@
 - **المرحلة 1 (الأساس): مكتملة ومطبّقة على Supabase** (2026-11-26). ملفات migrations من `20261126000001` إلى `20261126000011` مقفلة.
 - **المرحلة 2 (لوحة Mauri-Alpha الدنيا): مكتملة ومطبّقة على Supabase ومجرَّبة** (2026-11-26): أنشأ صاحب المشروع محلاً تجريبياً من اللوحة بنجاح. الملف `20261126000012` مقفل.
 - **المرحلة 3 (الدخول): مكتملة ومطبّقة على Supabase ومجرَّبة** (2026-11-26): الخطوات الثلاث، وتغيير كلمة المرور، ونقل الجلسة بين جهازين، واللغات الثلاث. الملف `20261126000013` مقفل. الدالة `shop-login` منشورة.
-- **المرحلة 4 (وضع الإعداد): مكتوبة ومختبَرة محلياً، بانتظار تطبيقها على Supabase.** الملف `20261127000014`. شاشات: `/stock`، `/stock/phones/new`، `/stock/accessories/new`، `/debts/opening`، `/start`. الكاميرا: `barcode-detector` مع wasm من `public/zxing` (يُنسخ تلقائياً قبل dev/build). النشر: `netlify.toml`.
+- **المرحلة 5 (البيع): مكتوبة ومختبَرة محلياً، بانتظار تطبيقها على Supabase.** الملف `20261127000015`. شاشات: `/sales/new`، `/sales/receipt?id=`، `/sales`، `/stock/buy-used`. الوصل: `html-to-image` + `pdf-lib`.
+- **GitHub:** https://github.com/Taleb2030/shop (الفرع `main`). Netlify يبني تطبيق المحل منه عبر `netlify.toml`.
+- **المرحلة 4 (وضع الإعداد): مطبّقة على Supabase** (الـ SQL موجود؛ لم يؤكد صاحب المشروع تجربة الشاشات بعد). الملف `20261127000014`. شاشات: `/stock`، `/stock/phones/new`، `/stock/accessories/new`، `/debts/opening`، `/start`. الكاميرا: `barcode-detector` مع wasm من `public/zxing` (يُنسخ تلقائياً قبل dev/build). النشر: `netlify.toml`.
 - **مشروع Supabase:** `wjfuryimajnzslopazue`. نشر Edge Functions من الجهاز (بعد موافقة صاحب المشروع):
   `npx supabase functions deploy <name> --remote=wjfuryimajnzslopazue --use-api --yes`
   (صاحب المشروع سجّل الدخول بـ `npx.cmd supabase login`؛ في PowerShell يُستعمل `npx.cmd` لا `npx`.)

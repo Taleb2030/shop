@@ -15,7 +15,8 @@
     "delete": "Delete",
     "remove": "Remove",
     "close": "Close",
-    "note": "Note"
+    "note": "Note",
+    "done": "Done"
   },
   "language": {
     "label": "Language",
@@ -69,7 +70,7 @@
   "home": {
     "welcome": "Welcome, {name}",
     "setupMode": "Setup mode: enter your stock and old debts, then press “Start working”.",
-    "comingSoon": "Sales, debts and money are built in the next phases.",
+    "comingSoon": "Debts, returns and money are built in the next phases.",
     "enterPhones": "Enter phones",
     "receivePhones": "Receive phones",
     "phonesCount": "{count} phones in stock",
@@ -268,6 +269,85 @@
     "missing_balance": "Enter the balance of every payment method (0 is fine).",
     "invalid_balances": "Invalid opening balances.",
     "not_found": "Item not found. Refresh the page.",
-    "unknown": "An unexpected error occurred."
+    "unknown": "An unexpected error occurred.",
+    "empty_sale": "Add at least one product.",
+    "insufficient_stock": "Not enough in stock: {value}",
+    "tax_method_required": "Enter the tax amount and choose where it was paid from.",
+    "invalid_warranty": "Choose a warranty date (today or later).",
+    "payments_mismatch": "The payments must add up to the sale total.",
+    "phone_not_in_stock": "This phone is not in stock: {value}",
+    "duplicate_phone": "Phone already added: {value}",
+    "invalid_payment_method": "Payment method not available.",
+    "duplicate_payment_method": "Each payment method only once.",
+    "trade_in_required": "Enter the old phone details.",
+    "trade_in_payment_required": "Add a “Trade-in phone” payment line.",
+    "customer_already_set": "This sale already has a customer.",
+    "customer_name_or_phone_required": "Enter a phone number or a name.",
+    "receipt_failed": "Could not prepare the PDF. Try again.",
+    "invalid_request": "Invalid request."
+  },
+  "sale": {
+    "title": "Sell",
+    "pickPhone": "Choose a phone from stock",
+    "pickAccessory": "Add an accessory",
+    "empty": "Scan the phone IMEI, or choose from stock.",
+    "added": "Added: {value}",
+    "price": "Actual price",
+    "unitPrice": "Price per piece",
+    "suggested": "Suggested price: {price}",
+    "warranty": "Warranty",
+    "warranty1Month": "1 month",
+    "warranty3Months": "3 months",
+    "warrantyDate": "Other date",
+    "taxPaidByShop": "Phone tax (paid by the shop)",
+    "taxAmount": "Tax amount",
+    "taxMethod": "Paid from",
+    "payments": "Payment",
+    "reference": "Transfer reference",
+    "tradeInDetails": "Enter the old phone details",
+    "tradeInTitle": "Old phone (trade-in)",
+    "tradeInHint": "The customer’s phone enters stock as used, with the value of the “Trade-in phone” line as its cost.",
+    "balanced": "Payment matches the total ✓",
+    "remaining": "Remaining: {amount}",
+    "overpaid": "Payment exceeds the total by {amount}",
+    "addCustomer": "Add a customer",
+    "debtCustomer": "Customer (required with debt)",
+    "dueDate": "Due date",
+    "debtNote": "Debt note",
+    "confirm": "Confirm sale · {amount}",
+    "newSale": "New sale"
+  },
+  "sales": {
+    "title": "Recent sales",
+    "none": "No sales yet."
+  },
+  "receipt": {
+    "title": "Receipt",
+    "number": "Receipt no. {no}",
+    "seller": "Seller: {name}",
+    "customer": "Customer",
+    "status": {
+      "completed": "Completed",
+      "partially_returned": "Partly returned",
+      "returned": "Returned",
+      "voided": "Voided"
+    },
+    "warrantyUntil": "Warranty until {date}",
+    "total": "Total",
+    "debtRemaining": "Remaining debt",
+    "share": "Share (WhatsApp…)",
+    "savePdf": "Save PDF",
+    "preparing": "Preparing PDF…",
+    "saveCustomer": "Save customer",
+    "saveCustomerHint": "A phone number is enough; the name is optional."
+  },
+  "buyUsed": {
+    "title": "Buy a used phone",
+    "hint": "From a customer: it enters stock at what you paid, and the money leaves the method you choose.",
+    "saved": "Purchase saved ({amount}). The phone is now in stock.",
+    "price": "Amount paid",
+    "paidFrom": "Paid from",
+    "seller": "Record the seller (optional)",
+    "confirm": "Confirm purchase"
   }
 }

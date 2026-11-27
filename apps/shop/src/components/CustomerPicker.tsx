@@ -9,7 +9,16 @@ import { Field, inputClass } from "./ui";
 // فيُختار أحدهم، أو يبقى الاسم المكتوب لزبون جديد (مع هاتف اختياري).
 export type CustomerChoice = { kind: "existing"; customer: Customer } | { kind: "new"; name: string; phone: string };
 
-export function CustomerPicker({ value, onChange }: { value: CustomerChoice; onChange: (v: CustomerChoice) => void }) {
+export function CustomerPicker({
+  value,
+  onChange,
+  nameRequired = true,
+}: {
+  value: CustomerChoice;
+  onChange: (v: CustomerChoice) => void;
+  /** الاسم إجباري مع الدين؛ في البيع غير الآجل يكفي رقم الهاتف (القسم 2.8). */
+  nameRequired?: boolean;
+}) {
   const { t } = useI18n();
   const [matches, setMatches] = useState<Customer[]>([]);
   const typed = value.kind === "new" ? value.name : "";
@@ -53,9 +62,9 @@ export function CustomerPicker({ value, onChange }: { value: CustomerChoice; onC
 
   return (
     <div className="flex flex-col gap-3">
-      <Field label={t("customers.name")}>
+      <Field label={nameRequired ? t("customers.name") : `${t("customers.name")} (${t("common.optional")})`}>
         <input
-          required
+          required={nameRequired}
           value={value.name}
           onChange={(e) => onChange({ ...value, name: e.target.value })}
           autoComplete="off"

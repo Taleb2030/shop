@@ -1,39 +1,19 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
-import { DEFAULT_LOCALE, DIRECTION, MESSAGES, isLocale, type Locale } from "./config";
+import { DEFAULT_LOCALE, DIRECTION, isLocale, type Locale } from "./config";
+import { translator, type Translate } from "./translate";
 
 const STORAGE_KEY = "locale";
-
-type Params = Record<string, string | number>;
 
 interface I18nValue {
   locale: Locale;
   dir: "rtl" | "ltr";
   setLocale: (locale: Locale) => void;
-  t: (key: string, params?: Params) => string;
+  t: Translate;
 }
 
 const I18nContext = createContext<I18nValue | null>(null);
-
-function lookup(messages: unknown, key: string): string | undefined {
-  let node: unknown = messages;
-  for (const part of key.split(".")) {
-    if (node && typeof node === "object" && part in node) {
-      node = (node as Record<string, unknown>)[part];
-    } else {
-      return undefined;
-    }
-  }
-  return typeof node === "string" ? node : undefined;
-}
-
-function interpolate(text: string, params?: Params): string {
-  if (!params) return text;
-  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in params ? String(params[name]) : match,
-  );
-}
 
 // اللغة المختارة محفوظة على الجهاز (localStorage)، مع نسخة في الذاكرة إن كان التخزين غير متاح.
 const listeners = new Set<() => void>();
@@ -77,13 +57,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => writeSavedLocale(next), []);
 
-  const t = useCallback(
-    (key: string, params?: Params) => {
-      const text = lookup(MESSAGES[locale], key) ?? lookup(MESSAGES[DEFAULT_LOCALE], key) ?? key;
-      return interpolate(text, params);
-    },
-    [locale],
-  );
+  const t = useMemo(() => translator(locale), [locale]);
 
   const value = useMemo(
     () => ({ locale, dir: DIRECTION[locale], setLocale, t }),

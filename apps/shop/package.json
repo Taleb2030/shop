@@ -15,7 +15,9 @@
     "@phone-shops/core": "0.1.0",
     "@supabase/supabase-js": "^2.119.2",
     "barcode-detector": "^3.2.5",
+    "html-to-image": "^1.11.13",
     "next": "16.4.6",
+    "pdf-lib": "^1.17.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

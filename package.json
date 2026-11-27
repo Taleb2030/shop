@@ -12,11 +12,12 @@
     "test": "npm run test:core && npm run test:db",
     "test:core": "node --test \"packages/core/src/**/*.test.ts\"",
     "test:db": "node --test \"supabase/tests/**/*.test.mjs\"",
-    "db:bundle": "npm run db:bundle:1 && npm run db:bundle:2 && npm run db:bundle:3 && npm run db:bundle:4",
+    "db:bundle": "npm run db:bundle:1 && npm run db:bundle:2 && npm run db:bundle:3 && npm run db:bundle:4 && npm run db:bundle:5",
     "db:bundle:1": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-1-foundation.sql --from 20261126000001 --to 20261126000011",
     "db:bundle:2": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-2-admin-create-shop.sql --from 20261126000012 --to 20261126000012",
     "db:bundle:3": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-3-login.sql --from 20261126000013 --to 20261126000013",
-    "db:bundle:4": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-4-setup-mode.sql --from 20261127000014 --to 20261127000014"
+    "db:bundle:4": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-4-setup-mode.sql --from 20261127000014 --to 20261127000014",
+    "db:bundle:5": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-5-sales.sql --from 20261127000015 --to 20261127000015"
   },
   "engines": {
     "node": ">=24"

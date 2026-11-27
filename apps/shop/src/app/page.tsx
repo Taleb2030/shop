@@ -89,6 +89,9 @@ export default function Home() {
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        {started && can(staff, "sell") && <Tile href="/sales/new" title={t("sale.title")} primary />}
+        {started && <Tile href="/sales" title={t("sales.title")} />}
+        {started && can(staff, "buy_used") && <Tile href="/stock/buy-used" title={t("buyUsed.title")} />}
         <Tile
           href="/stock/phones/new"
           title={started ? t("home.receivePhones") : t("home.enterPhones")}

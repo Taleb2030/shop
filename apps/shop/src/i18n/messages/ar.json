@@ -15,7 +15,8 @@
     "delete": "حذف",
     "remove": "إزالة",
     "close": "إغلاق",
-    "note": "ملاحظة"
+    "note": "ملاحظة",
+    "done": "تم"
   },
   "language": {
     "label": "اللغة",
@@ -69,7 +70,7 @@
   "home": {
     "welcome": "مرحباً {name}",
     "setupMode": "وضع الإعداد: أدخل البضاعة والديون القديمة، ثم اضغط «ابدأ العمل».",
-    "comingSoon": "البيع والديون والمال تُبنى في المراحل القادمة.",
+    "comingSoon": "الديون والإرجاع والمال تُبنى في المراحل القادمة.",
     "enterPhones": "إدخال الهواتف",
     "receivePhones": "استلام هواتف",
     "phonesCount": "{count} هاتف في المخزون",
@@ -268,6 +269,85 @@
     "missing_balance": "اكتب رصيد كل طريقة دفع (0 مقبول).",
     "invalid_balances": "أرصدة البداية غير صالحة.",
     "not_found": "العنصر غير موجود. حدّث الصفحة.",
-    "unknown": "حدث خطأ غير متوقع."
+    "unknown": "حدث خطأ غير متوقع.",
+    "empty_sale": "أضف منتجاً واحداً على الأقل.",
+    "insufficient_stock": "الكمية غير متوفرة في المخزون: {value}",
+    "tax_method_required": "اكتب مبلغ الضريبة واختر الطريقة التي دُفعت منها.",
+    "invalid_warranty": "اختر تاريخ الضمان (اليوم أو بعده).",
+    "payments_mismatch": "مجموع الدفع يجب أن يساوي مجموع البيعة.",
+    "phone_not_in_stock": "هذا الهاتف ليس في المخزون: {value}",
+    "duplicate_phone": "الهاتف مضاف أصلاً: {value}",
+    "invalid_payment_method": "طريقة الدفع غير متاحة.",
+    "duplicate_payment_method": "كل طريقة دفع مرة واحدة فقط.",
+    "trade_in_required": "أدخل بيانات الهاتف القديم.",
+    "trade_in_payment_required": "أضف سطر «هاتف مقابل» في الدفع.",
+    "customer_already_set": "الزبون محفوظ لهذه البيعة أصلاً.",
+    "customer_name_or_phone_required": "اكتب رقم الهاتف أو الاسم.",
+    "receipt_failed": "تعذّر تجهيز ملف PDF. حاول مرة أخرى.",
+    "invalid_request": "طلب غير صالح."
+  },
+  "sale": {
+    "title": "بيع",
+    "pickPhone": "اختر هاتفاً من المخزون",
+    "pickAccessory": "أضف إكسسواراً",
+    "empty": "امسح IMEI الهاتف، أو اختر من المخزون.",
+    "added": "أُضيف: {value}",
+    "price": "السعر الفعلي",
+    "unitPrice": "سعر القطعة",
+    "suggested": "السعر المقترح: {price}",
+    "warranty": "ضمان",
+    "warranty1Month": "شهر",
+    "warranty3Months": "3 أشهر",
+    "warrantyDate": "تاريخ آخر",
+    "taxPaidByShop": "ضريبة الهاتف (دفعها المحل)",
+    "taxAmount": "مبلغ الضريبة",
+    "taxMethod": "دُفعت من",
+    "payments": "الدفع",
+    "reference": "رقم عملية التحويل",
+    "tradeInDetails": "أدخل بيانات الهاتف القديم",
+    "tradeInTitle": "الهاتف القديم (مبادلة)",
+    "tradeInHint": "هاتف الزبون يدخل المخزون مستعملاً بقيمته المكتوبة في سطر «هاتف مقابل» كتكلفة.",
+    "balanced": "الدفع مطابق للمجموع ✓",
+    "remaining": "المتبقي: {amount}",
+    "overpaid": "الدفع أكثر من المجموع بـ {amount}",
+    "addCustomer": "إضافة زبون",
+    "debtCustomer": "الزبون (إجباري مع الدين)",
+    "dueDate": "موعد السداد",
+    "debtNote": "ملاحظة الدين",
+    "confirm": "تأكيد البيع · {amount}",
+    "newSale": "بيعة جديدة"
+  },
+  "sales": {
+    "title": "آخر المبيعات",
+    "none": "لا توجد مبيعات بعد."
+  },
+  "receipt": {
+    "title": "الوصل",
+    "number": "وصل رقم {no}",
+    "seller": "البائع: {name}",
+    "customer": "الزبون",
+    "status": {
+      "completed": "مكتملة",
+      "partially_returned": "مُرجَعة جزئياً",
+      "returned": "مُرجَعة",
+      "voided": "ملغاة"
+    },
+    "warrantyUntil": "الضمان حتى {date}",
+    "total": "المجموع",
+    "debtRemaining": "المتبقي ديناً",
+    "share": "مشاركة (واتساب…)",
+    "savePdf": "حفظ PDF",
+    "preparing": "جارٍ تجهيز PDF…",
+    "saveCustomer": "احفظ الزبون",
+    "saveCustomerHint": "يكفي رقم الهاتف، والاسم اختياري."
+  },
+  "buyUsed": {
+    "title": "شراء هاتف مستعمل",
+    "hint": "من زبون: يدخل المخزون بتكلفة ما دفعته فيه، والمال يخرج من الطريقة التي تختارها.",
+    "saved": "تم الشراء ({amount}). الهاتف الآن في المخزون.",
+    "price": "المبلغ المدفوع",
+    "paidFrom": "دُفع من",
+    "seller": "تسجيل بيانات البائع (اختياري)",
+    "confirm": "تأكيد الشراء"
   }
 }
