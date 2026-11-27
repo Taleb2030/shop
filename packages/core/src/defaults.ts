@@ -12,6 +12,7 @@ export const DEFAULT_PAYMENT_METHODS = [
   { code: 'debt', kind: 'debt', isSystem: true },
   { code: 'trade_in', kind: 'trade_in', isSystem: true },
   { code: 'loan_offset', kind: 'loan_offset', isSystem: true },
+  { code: 'customer_credit', kind: 'customer_credit', isSystem: true }, // رصيد الزبون (القسم 11.7)
 ] as const;
 
 export const DEFAULT_EXPENSE_CATEGORIES = [
@@ -24,7 +25,7 @@ export const DEFAULT_EXPENSE_CATEGORIES = [
   'other',
 ] as const;
 
-export type PaymentMethodKind = 'cash' | 'app' | 'debt' | 'trade_in' | 'loan_offset';
+export type PaymentMethodKind = 'cash' | 'app' | 'debt' | 'trade_in' | 'loan_offset' | 'customer_credit';
 
 /** الطرق المالية فقط لها رصيد وتدخل في المطابقة (القسم 2.8). */
 export function isMoneyKind(kind: PaymentMethodKind): boolean {

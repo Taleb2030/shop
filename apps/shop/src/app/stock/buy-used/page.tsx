@@ -8,6 +8,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { CustomerPicker, type CustomerChoice } from "@/components/CustomerPicker";
 import { EMPTY_OLD_PHONE, OldPhoneForm, oldPhoneError, type OldPhone } from "@/components/OldPhoneForm";
 import { Alert, Button, Field, Loading, Screen, inputClass } from "@/components/ui";
+import { EMPTY_EXTRA_COST, ExtraCostFields, extraCostError, saveExtraCost, type ExtraCost } from "@/components/ExtraCostFields";
 import { useI18n } from "@/i18n/I18nProvider";
 import { errorMessage, labelOf } from "@/i18n/labels";
 import { loadModels, loadPaymentMethods, type Model, type PaymentMethod } from "@/lib/data";
@@ -35,6 +36,8 @@ export default function BuyUsedPhonePage() {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState<number | null>(null);
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
+  const [allMethods, setAllMethods] = useState<PaymentMethod[]>([]);
+  const [extra, setExtra] = useState<ExtraCost>(EMPTY_EXTRA_COST);
 
   useEffect(() => {
     if (!session) return;
@@ -50,6 +53,7 @@ export default function BuyUsedPhonePage() {
         const money = pm.filter((x) => x.is_enabled && (x.kind === "cash" || x.kind === "app"));
         setModels(m);
         setMethods(money);
+        setAllMethods(pm);
         setMethodId(money[0]?.id ?? "");
       } catch (err) {
         if (!cancelled) setError(errorMessage(err, t));
@@ -78,10 +82,12 @@ export default function BuyUsedPhonePage() {
     if (problem) return setError(problem);
     if (!value) return setError(t("errors.invalid_amount"));
     if (!method) return setError(t("errors.invalid_payment_method"));
+    const extraProblem = extraCostError(extra, true, t);
+    if (extraProblem) return setError(extraProblem);
 
     setSaving(true);
     try {
-      const { error: rpcError } = await supabase().rpc("buy_used_phone", {
+      const { data, error: rpcError } = await supabase().rpc("buy_used_phone", {
         p_client_id: clientId,
         p_model_id: phone.model_id,
         p_imei: phone.imei,
@@ -99,6 +105,16 @@ export default function BuyUsedPhonePage() {
         p_note: note,
       });
       if (rpcError) return setError(errorMessage(rpcError, t));
+      // تكلفة إضافية (إصلاح، ضريبة…) تُضاف إلى تكلفة الهاتف (القسم 11.9)
+      const phoneId = (data as { phone_id?: string }).phone_id;
+      if (extra.on && phoneId) {
+        try {
+          await saveExtraCost([phoneId], extra, true);
+        } catch (err) {
+          setError(`${t("extraCost.failedAfterSave")} ${errorMessage(err, t)}`);
+        }
+      }
+      setExtra(EMPTY_EXTRA_COST);
       setDone(value);
       setPhone(EMPTY_OLD_PHONE);
       setPrice("");
@@ -149,6 +165,9 @@ export default function BuyUsedPhonePage() {
           <Field label={`${t("sale.reference")} (${t("common.optional")})`}>
             <input dir="ltr" value={reference} onChange={(e) => setReference(e.target.value)} className={inputClass} />
           </Field>
+        )}
+        {can(session.staff, "receive_stock") && (
+          <ExtraCostFields value={extra} onChange={setExtra} methods={allMethods} started />
         )}
         <label className="flex min-h-10 items-center gap-2">
           <input type="checkbox" checked={customerOn} onChange={(e) => setCustomerOn(e.target.checked)} className="size-5" />

@@ -63,7 +63,7 @@ export interface PaymentMethod {
   id: string;
   code: string | null;
   name: string | null;
-  kind: "cash" | "app" | "debt" | "trade_in" | "loan_offset";
+  kind: "cash" | "app" | "debt" | "trade_in" | "loan_offset" | "customer_credit";
   is_enabled: boolean;
   sort_order: number;
 }
@@ -135,4 +135,116 @@ export async function searchCustomers(query: string): Promise<Customer[]> {
 
 export async function loadPaymentMethods(): Promise<PaymentMethod[]> {
   return check(await supabase().from("payment_methods").select("id, code, name, kind, is_enabled, sort_order").order("sort_order"));
+}
+
+// ------------------------------------------------------------------
+// المرحلة 6: الديون ورصيد الزبون والإرجاع
+// ------------------------------------------------------------------
+
+export interface DebtOverviewRow {
+  customer_id: string;
+  name: string | null;
+  phone: string | null;
+  open_total: number;
+  open_count: number;
+  overdue: boolean;
+  oldest_at: string | null;
+  credit: number;
+}
+
+export async function loadDebtsOverview(): Promise<DebtOverviewRow[]> {
+  return check(await supabase().rpc("debts_overview")) as DebtOverviewRow[];
+}
+
+export interface AccountDebt {
+  id: string;
+  kind: "sale" | "opening" | "loan";
+  amount: number;
+  remaining: number;
+  status: "open" | "paid" | "cancelled";
+  due_date: string | null;
+  created_at: string;
+  note: string | null;
+  opening_date_pending: boolean;
+  overdue: boolean;
+  sale_id: string | null;
+  receipt_no: number | null;
+}
+
+export interface AccountTransaction {
+  id: string;
+  type: string;
+  direction: "in" | "out";
+  amount: number;
+  method_code: string | null;
+  method_name: string | null;
+  method_kind: string;
+  reference_no: string | null;
+  note: string | null;
+  created_at: string;
+  staff_id: string;
+  staff_name: string;
+  voided_at: string | null;
+  void_reason: string | null;
+  sale_id: string | null;
+}
+
+export interface CustomerAccount {
+  customer: Customer;
+  credit: number;
+  debts: AccountDebt[];
+  transactions: AccountTransaction[];
+}
+
+export async function loadCustomerAccount(customerId: string): Promise<CustomerAccount> {
+  return check(await supabase().rpc("customer_account", { p_customer_id: customerId })) as CustomerAccount;
+}
+
+export async function loadCustomerCredit(customerId: string): Promise<number> {
+  return check(await supabase().rpc("customer_credit", { p_customer_id: customerId })) as number;
+}
+
+export interface SaleDetails {
+  sale: {
+    id: string;
+    receipt_no: number;
+    sold_at: string;
+    total: number;
+    status: "completed" | "partially_returned" | "returned" | "voided";
+    staff_id: string;
+    customer_id: string | null;
+    void_reason: string | null;
+    voided_at: string | null;
+  };
+  customer: { id: string; name: string | null; phone: string | null; credit: number } | null;
+  items: {
+    id: string;
+    kind: "phone" | "accessory";
+    label: string;
+    imei: string | null;
+    quantity: number;
+    returned_qty: number;
+    unit_price: number;
+    warranty_until: string | null;
+  }[];
+  debt_remaining: number;
+  trade_in: { value: number; imei: string; status: string; label: string } | null;
+  returns: {
+    id: string;
+    created_at: string;
+    staff_id: string;
+    staff_name: string;
+    return_value: number;
+    debt_cancelled: number;
+    trade_in_returned: boolean;
+    refund_amount: number;
+    refund_method_code: string | null;
+    refund_method_name: string | null;
+    voided_at: string | null;
+    void_reason: string | null;
+  }[];
+}
+
+export async function loadSaleDetails(saleId: string): Promise<SaleDetails> {
+  return check(await supabase().rpc("sale_details", { p_sale_id: saleId })) as SaleDetails;
 }

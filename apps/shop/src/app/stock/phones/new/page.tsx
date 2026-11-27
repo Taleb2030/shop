@@ -9,7 +9,9 @@ import { ModelPicker } from "@/components/ModelPicker";
 import { Alert, Button, Field, Loading, Screen, inputClass } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { errorMessage } from "@/i18n/labels";
-import { imeiInStock, loadModels, modelLabel, type Model } from "@/lib/data";
+import { imeiInStock, loadModels, loadPaymentMethods, modelLabel, type Model, type PaymentMethod } from "@/lib/data";
+import { EMPTY_EXTRA_COST, ExtraCostFields, extraCostError, saveExtraCost, type ExtraCost } from "@/components/ExtraCostFields";
+import { useRouter } from "next/navigation";
 import { entryDateToTimestamp, formatMoney, parseAmount, todayIso } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
@@ -47,17 +49,28 @@ export default function NewPhonesPage() {
   const [message, setMessage] = useState<{ tone: "danger" | "info"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedCount, setSavedCount] = useState(0);
+  const [extra, setExtra] = useState<ExtraCost>(EMPTY_EXTRA_COST);
+  const [methods, setMethods] = useState<PaymentMethod[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     if (!session) return;
+    // إدخال البضاعة لمن يرى التكلفة فقط، لأن التكلفة إلزامية (القسم 11.9)
+    if (!can(session.staff, "receive_stock")) {
+      router.replace("/");
+      return;
+    }
     let cancelled = false;
     loadModels()
       .then((m) => !cancelled && setModels(m))
       .catch(() => !cancelled && setModels([]));
+    loadPaymentMethods()
+      .then((m) => !cancelled && setMethods(m))
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [session]);
+  }, [session, router]);
 
   const addImei = useCallback(
     async (raw: string) => {
@@ -103,7 +116,6 @@ export default function NewPhonesPage() {
 
   const staff = session.staff;
   const started = session.shop.started;
-  const canCost = can(staff, "view_cost");
   const canPrice = can(staff, "set_suggested_price");
   const model = models.find((m) => m.id === modelId) ?? null;
   const costValue = parseAmount(cost);
@@ -113,7 +125,11 @@ export default function NewPhonesPage() {
     e.preventDefault();
     setMessage(null);
     if (!model) return setMessage({ tone: "danger", text: t("phones.chooseModel") });
-    if (costValue === undefined || priceValue === undefined) return setMessage({ tone: "danger", text: t("errors.invalid_amount") });
+    // سعر الشراء إلزامي (القسم 11.9)
+    if (costValue == null) return setMessage({ tone: "danger", text: t("errors.cost_required") });
+    if (priceValue === undefined) return setMessage({ tone: "danger", text: t("errors.invalid_amount") });
+    const extraProblem = extraCostError(extra, started, t);
+    if (extraProblem) return setMessage({ tone: "danger", text: extraProblem });
     setStep("imeis");
   }
 
@@ -132,7 +148,7 @@ export default function NewPhonesPage() {
         p_model_id: model.id,
         p_condition: condition,
         p_condition_note: condition === "used" ? conditionNote : null,
-        p_cost: canCost ? costValue ?? null : null,
+        p_cost: costValue ?? null,
         p_suggested_price: canPrice ? priceValue ?? null : null,
         p_source: started ? source : null,
         p_received_at: entryDateToTimestamp(date),
@@ -143,6 +159,21 @@ export default function NewPhonesPage() {
         return;
       }
       setSavedCount(data as number);
+      // التكلفة الإضافية على الهواتف التي حُفظت للتو (القسم 11.9)
+      if (extra.on) {
+        try {
+          const imeis = items.map((i) => i.imei);
+          const { data: saved, error: idsError } = await supabase()
+            .from("phones")
+            .select("id")
+            .eq("status", "in_stock")
+            .in("imei", imeis);
+          if (idsError) throw idsError;
+          await saveExtraCost((saved ?? []).map((p) => p.id as string), extra, started);
+        } catch (err) {
+          setMessage({ tone: "danger", text: `${t("extraCost.failedAfterSave")} ${errorMessage(err, t)}` });
+        }
+      }
       setItems([]);
       setStep("done");
     } catch (err) {
@@ -159,6 +190,11 @@ export default function NewPhonesPage() {
       <Screen>
         <AppHeader title={title} />
         <Alert tone="info">{t("phones.saved", { count: savedCount })}</Alert>
+        {message?.tone === "danger" && (
+          <div className="mt-3">
+            <Alert>{message.text}</Alert>
+          </div>
+        )}
         <div className="mt-6 flex flex-col gap-3">
           <Button onClick={() => setStep("imeis")}>{t("phones.sameBatchAgain")}</Button>
           <Button
@@ -219,11 +255,10 @@ export default function NewPhonesPage() {
             )}
           </section>
 
-          {canCost && (
-            <Field label={`${t("phones.cost")} (${t("common.optional")})`} hint={t("phones.costHint")}>
-              <input dir="ltr" inputMode="numeric" value={cost} onChange={(e) => setCost(e.target.value)} className={inputClass} />
-            </Field>
-          )}
+          <Field label={t("phones.cost")} hint={t("phones.costHint")}>
+            <input required dir="ltr" inputMode="numeric" value={cost} onChange={(e) => setCost(e.target.value)} className={inputClass} />
+          </Field>
+          <ExtraCostFields value={extra} onChange={setExtra} methods={methods} started={started} perPhone />
           {canPrice && (
             <Field label={`${t("phones.suggestedPrice")} (${t("common.optional")})`} hint={t("phones.priceHint")}>
               <input dir="ltr" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} />
@@ -274,7 +309,8 @@ export default function NewPhonesPage() {
         <span className="font-semibold" dir="ltr">{model ? modelLabel(model) : ""}</span>
         <span className="text-sm text-muted">
           {t(`phones.conditions.${condition}`)}
-          {canCost && costValue != null && ` · ${t("phones.cost")}: ${formatMoney(costValue, t)}`}
+          {costValue != null && ` · ${t("phones.cost")}: ${formatMoney(costValue, t)}`}
+          {extra.on && ` · ${t(`extraCost.kinds.${extra.kind}`)}: ${formatMoney(parseAmount(extra.amount) ?? 0, t)}`}
           {canPrice && priceValue != null && ` · ${t("phones.suggestedPrice")}: ${formatMoney(priceValue, t)}`}
         </span>
         <span className="text-xs text-primary">{t("phones.editBatch")}</span>

@@ -125,7 +125,7 @@
     },
     "conditionNoteHint": "Note pour l'occasion (batterie, rayures…)",
     "cost": "Coût",
-    "costHint": "Coût d'un téléphone en MRU. Peut être complété plus tard.",
+    "costHint": "Prix d’achat d’un téléphone en MRU (obligatoire).",
     "suggestedPrice": "Prix de vente conseillé",
     "priceHint": "Une référence pour le vendeur. Le prix réel est saisi à chaque vente.",
     "nextScan": "Suivant : scanner les téléphones",
@@ -323,7 +323,9 @@
     "void_not_supported": "Cette opération ne s’annule pas ici.",
     "returned_item_sold": "Le produit retourné a été revendu : {value}",
     "credit_already_used": "Ce solde a été utilisé. Annulez d’abord ce qui l’a utilisé.",
-    "model_fields_required": "Saisissez la marque, le modèle et le stockage."
+    "model_fields_required": "Saisissez la marque, le modèle et le stockage.",
+    "cost_required": "Le prix d’achat (coût) est obligatoire.",
+    "invalid_cost_kind": "Choisissez le type de coût."
   },
   "sale": {
     "title": "Vendre",
@@ -435,5 +437,20 @@
     "tradeBackShort": "Ancien téléphone rendu",
     "confirm": "Confirmer le retour",
     "history": "Retours"
+  },
+  "extraCost": {
+    "toggle": "Coût supplémentaire (facultatif) : taxe, réparation…",
+    "add": "Ajouter un coût",
+    "kinds": {
+      "tax": "Taxe",
+      "repair": "Réparation",
+      "other": "Autre"
+    },
+    "amount": "Montant",
+    "amountPerPhone": "Montant par téléphone",
+    "paidFrom": "Payé depuis",
+    "hint": "Ajouté au coût du téléphone et pris en compte à sa vente. Pas une dépense.",
+    "voidHint": "Annuler « {kind} » de {amount} : retiré du coût du téléphone, son paiement est annulé.",
+    "failedAfterSave": "Enregistré, mais le coût supplémentaire n’a pas pu être ajouté. Ajoutez-le depuis Stock → « Ajouter un coût »."
   }
 }

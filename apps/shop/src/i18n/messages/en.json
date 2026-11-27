@@ -125,7 +125,7 @@
     },
     "conditionNoteHint": "Note for used phones (battery, scratches…)",
     "cost": "Cost",
-    "costHint": "Cost of one phone in MRU. Can be completed later.",
+    "costHint": "Purchase price of one phone in MRU (required).",
     "suggestedPrice": "Suggested price",
     "priceHint": "A reference for sellers. The real price is entered at each sale.",
     "nextScan": "Next: scan the phones",
@@ -323,7 +323,9 @@
     "void_not_supported": "This operation cannot be voided here.",
     "returned_item_sold": "The returned product was sold again: {value}",
     "credit_already_used": "This credit was used. Void what used it first.",
-    "model_fields_required": "Enter the brand, model and storage."
+    "model_fields_required": "Enter the brand, model and storage.",
+    "cost_required": "The purchase price (cost) is required.",
+    "invalid_cost_kind": "Choose the type of cost."
   },
   "sale": {
     "title": "Sell",
@@ -435,5 +437,20 @@
     "tradeBackShort": "Old phone given back",
     "confirm": "Confirm return",
     "history": "Returns"
+  },
+  "extraCost": {
+    "toggle": "Extra cost (optional): tax, repair…",
+    "add": "Add cost",
+    "kinds": {
+      "tax": "Tax",
+      "repair": "Repair",
+      "other": "Other"
+    },
+    "amount": "Amount",
+    "amountPerPhone": "Amount per phone",
+    "paidFrom": "Paid from",
+    "hint": "Added to the phone’s cost and counted when it is sold. Not an expense.",
+    "voidHint": "Void “{kind}” of {amount}: it is removed from the phone’s cost and its payment is cancelled.",
+    "failedAfterSave": "Saved, but the extra cost could not be recorded. Add it from Stock → “Add cost”."
   }
 }

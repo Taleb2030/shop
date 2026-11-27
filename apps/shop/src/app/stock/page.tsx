@@ -13,8 +13,10 @@ import {
   loadAccessories,
   loadBatches,
   loadModels,
+  loadPaymentMethods,
   loadPhonesInStock,
   modelLabel,
+  type PaymentMethod,
   type Accessory,
   type Batch,
   type Model,
@@ -23,23 +25,41 @@ import {
 import { entryDateToTimestamp, formatDate, formatMoney, formatNumber, parseAmount } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
+import { ExtraCostFields, extraCostError, saveExtraCost, type ExtraCost } from "@/components/ExtraCostFields";
+import { VoidSheet } from "@/components/VoidSheet";
 
 // صفحة البضاعة (القسم 2.7): الهواتف مجمّعة حسب الموديل + الذاكرة، والإكسسوارات بالدفعات.
 // التكلفة تظهر فقط لمن يحق له (تأتي null من قاعدة البيانات لغيره).
 // المالك: يعدّل السعر المقترح في أي وقت، ويعدّل ويحذف في وضع الإعداد فقط (القسم 2.3 و11.2).
+
+interface PhoneCost {
+  id: string;
+  phone_id: string;
+  kind: "tax" | "repair" | "other";
+  amount: number;
+  note: string | null;
+  created_at: string;
+  staff_id: string;
+  voided_at: string | null;
+}
 
 interface StockData {
   models: Model[];
   phones: Phone[];
   accessories: Accessory[];
   batches: Batch[];
+  methods: PaymentMethod[];
+  /** التكاليف الإضافية (القسم 11.9): لمن يرى التكلفة فقط. */
+  costs: PhoneCost[];
 }
 
 type Editing =
   | { kind: "phone"; phone: Phone }
   | { kind: "phonePrice"; phone: Phone }
   | { kind: "accessory"; accessory: Accessory }
-  | { kind: "batch"; batch: Batch; accessory: Accessory };
+  | { kind: "batch"; batch: Batch; accessory: Accessory }
+  | { kind: "addCost"; phone: Phone }
+  | { kind: "voidCost"; cost: PhoneCost };
 
 export default function StockPage() {
   const { t, locale } = useI18n();
@@ -56,13 +76,26 @@ export default function StockPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [models, phones, accessories, batches] = await Promise.all([
+        const seesCost = can(session.staff, "view_cost");
+        const [models, phones, accessories, batches, methods, costs] = await Promise.all([
           loadModels(),
           loadPhonesInStock(),
           loadAccessories(),
           loadBatches(),
+          loadPaymentMethods(),
+          seesCost
+            ? supabase()
+                .from("phone_costs")
+                .select("id, phone_id, kind, amount, note, created_at, staff_id, voided_at")
+                .is("voided_at", null)
+                .order("created_at")
+                .then((r) => {
+                  if (r.error) throw r.error;
+                  return (r.data ?? []) as PhoneCost[];
+                })
+            : Promise.resolve([] as PhoneCost[]),
         ]);
-        if (!cancelled) setData({ models, phones, accessories, batches });
+        if (!cancelled) setData({ models, phones, accessories, batches, methods, costs });
       } catch (err) {
         if (!cancelled) setLoadError(errorMessage(err, t));
       }
@@ -109,6 +142,7 @@ export default function StockPage() {
   const canCost = can(staff, "view_cost");
   const canPrice = can(staff, "set_suggested_price");
   const canEdit = setup && can(staff, "edit_setup_product");
+  const canReceive = can(staff, "receive_stock");
 
   function priceRange(min: number | null, max: number | null) {
     if (min == null || max == null) return t("stock.noPrice");
@@ -138,9 +172,11 @@ export default function StockPage() {
 
       {data && tab === "phones" && (
         <section className="flex flex-col gap-3">
-          <Link href="/stock/phones/new" className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-on-primary">
-            {setup ? t("home.enterPhones") : t("home.receivePhones")}
-          </Link>
+          {canReceive && (
+            <Link href="/stock/phones/new" className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-on-primary">
+              {setup ? t("home.enterPhones") : t("home.receivePhones")}
+            </Link>
+          )}
           {groups.length === 0 && <p className="text-muted">{t("stock.noPhones")}</p>}
           {groups.map((g) => (
             <div key={g.modelId} className="rounded-xl border border-border">
@@ -177,8 +213,27 @@ export default function StockPage() {
                           {t("phones.cost")}: {p.cost == null ? <span className="text-warning">{t("stock.noCost")}</span> : formatMoney(p.cost, t)}
                         </p>
                       )}
-                      {(canPrice || canEdit) && (
-                        <div className="mt-2 flex gap-2">
+                      {canCost &&
+                        data.costs
+                          .filter((c) => c.phone_id === p.id)
+                          .map((c) => (
+                            <p key={c.id} className="text-muted">
+                              + {t(`extraCost.kinds.${c.kind}`)}: {formatMoney(c.amount, t)}
+                              {c.note && ` · ${c.note}`}
+                              {can(staff, "void", { createdBy: c.staff_id, createdAt: c.created_at }) && (
+                                <button type="button" onClick={() => setEditing({ kind: "voidCost", cost: c })} className="ms-2 text-danger underline">
+                                  {t("void.action")}
+                                </button>
+                              )}
+                            </p>
+                          ))}
+                      {(canPrice || canEdit || canReceive) && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {canReceive && (
+                            <button type="button" onClick={() => setEditing({ kind: "addCost", phone: p })} className="rounded-lg border border-border px-3 py-1.5">
+                              {t("extraCost.add")}
+                            </button>
+                          )}
                           {canPrice && (
                             <button type="button" onClick={() => setEditing({ kind: "phonePrice", phone: p })} className="rounded-lg border border-border px-3 py-1.5">
                               {t("stock.editPrice")}
@@ -202,9 +257,11 @@ export default function StockPage() {
 
       {data && tab === "accessories" && (
         <section className="flex flex-col gap-3">
-          <Link href="/stock/accessories/new" className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-on-primary">
-            {setup ? t("home.enterAccessories") : t("home.receiveAccessories")}
-          </Link>
+          {canReceive && (
+            <Link href="/stock/accessories/new" className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-on-primary">
+              {setup ? t("home.enterAccessories") : t("home.receiveAccessories")}
+            </Link>
+          )}
           {data.accessories.length === 0 && <p className="text-muted">{t("stock.noAccessories")}</p>}
           {data.accessories.map((a) => {
             const batches = data.batches.filter((b) => b.accessory_id === a.id && b.quantity_remaining > 0);
@@ -256,6 +313,19 @@ export default function StockPage() {
         </section>
       )}
 
+      {editing?.kind === "addCost" && data && (
+        <AddCostSheet phone={editing.phone} methods={data.methods} started={!setup} onClose={() => setEditing(null)} onSaved={reload} />
+      )}
+      {editing?.kind === "voidCost" && (
+        <VoidSheet
+          title={t("void.title")}
+          description={t("extraCost.voidHint", { kind: t(`extraCost.kinds.${editing.cost.kind}`), amount: formatMoney(editing.cost.amount, t) })}
+          rpc="void_phone_cost"
+          args={{ p_phone_cost_id: editing.cost.id }}
+          onClose={() => setEditing(null)}
+          onDone={reload}
+        />
+      )}
       {editing?.kind === "phonePrice" && (
         <PhonePriceSheet phone={editing.phone} onClose={() => setEditing(null)} onSaved={reload} />
       )}
@@ -367,7 +437,8 @@ function PhoneEditSheet({
     const p = parseAmount(price);
     if (!modelId) return setError(t("phones.chooseModel"));
     if (!isValidImei(imei) || (imei2 && !isValidImei(imei2))) return setError(t("errors.invalid_imei", { value: !isValidImei(imei) ? imei : imei2 }));
-    if (c === undefined || p === undefined) return setError(t("errors.invalid_amount"));
+    if (c == null) return setError(t("errors.cost_required"));
+    if (p === undefined) return setError(t("errors.invalid_amount"));
     void run("update_phone", {
       p_phone_id: phone.id,
       p_model_id: modelId,
@@ -520,7 +591,7 @@ function BatchEditSheet({
           const q = parseAmount(qty);
           const c = parseAmount(cost);
           if (!q) return setError(t("errors.invalid_quantity"));
-          if (c === undefined) return setError(t("errors.invalid_amount"));
+          if (canCost && c == null) return setError(t("errors.cost_required"));
           void run("update_accessory_batch", {
             p_batch_id: batch.id,
             p_quantity: q,
@@ -563,6 +634,61 @@ function BatchEditSheet({
           </Button>
         )}
       </form>
+    </Sheet>
+  );
+}
+
+function AddCostSheet({
+  phone,
+  methods,
+  started,
+  onClose,
+  onSaved,
+}: {
+  phone: Phone;
+  methods: PaymentMethod[];
+  started: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const { t } = useI18n();
+  const [cost, setCost] = useState<ExtraCost>({
+    on: true,
+    kind: "repair",
+    amount: "",
+    methodId: methods.find((m) => m.kind === "cash" && m.is_enabled)?.id ?? "",
+    note: "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    const problem = extraCostError(cost, started, t);
+    if (problem) return setError(problem);
+    setBusy(true);
+    setError(null);
+    try {
+      await saveExtraCost([phone.id], cost, started);
+      onSaved();
+    } catch (err) {
+      setError(errorMessage(err, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Sheet title={t("extraCost.add")} onClose={onClose}>
+      <p className="mb-3 font-mono text-sm text-muted" dir="ltr">{phone.imei}</p>
+      <ExtraCostFields value={cost} onChange={(v) => setCost({ ...v, on: true })} methods={methods} started={started} hideToggle />
+      {error && (
+        <div className="mt-3">
+          <Alert>{error}</Alert>
+        </div>
+      )}
+      <Button onClick={() => void save()} disabled={busy} className="mt-4 w-full">
+        {busy ? t("common.saving") : t("common.save")}
+      </Button>
     </Sheet>
   );
 }

@@ -15,14 +15,18 @@ export const EMPLOYEE_ACTIONS = [
   'record_service',
   'record_debt_payment',
   'process_return',
-  'receive_stock',
   'view_suggested_price',
   'create_customer',
   'stock_count',
 ] as const;
 
 /** إجراءات تعتمد على صلاحيات البائع الخاصة. */
-export const FLAG_ACTIONS = ['view_cost', 'buy_used'] as const;
+export const FLAG_ACTIONS = [
+  'view_cost',
+  'buy_used',
+  // التكلفة إلزامية عند الإدخال، فإدخال البضاعة لمن يرى التكلفة فقط (القسم 11.9)
+  'receive_stock',
+] as const;
 
 /** إجراءات تعتمد على السياق. */
 export const CONTEXT_ACTIONS = ['add_opening_debt', 'void'] as const;
@@ -103,6 +107,8 @@ export function can(
       return staff.can_see_cost;
     case 'buy_used':
       return staff.can_buy_used;
+    case 'receive_stock':
+      return staff.can_see_cost;
     case 'add_opening_debt':
       return ctx.shopStarted === false;
     case 'void': {

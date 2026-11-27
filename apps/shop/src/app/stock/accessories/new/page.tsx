@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { can } from "@phone-shops/core";
 import { AppHeader } from "@/components/AppHeader";
 import { Alert, Button, Field, Loading, Screen, inputClass } from "@/components/ui";
@@ -34,9 +35,15 @@ export default function NewAccessoryBatchPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     if (!session) return;
+    // إدخال البضاعة لمن يرى التكلفة فقط، لأن التكلفة إلزامية (القسم 11.9)
+    if (!can(session.staff, "receive_stock")) {
+      router.replace("/");
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
@@ -53,7 +60,7 @@ export default function NewAccessoryBatchPage() {
     return () => {
       cancelled = true;
     };
-  }, [session, saved]);
+  }, [session, saved, router]);
 
   const categories = useMemo(() => [...new Set((accessories ?? []).map((a) => a.category))].sort(), [accessories]);
   const filtered = useMemo(() => {
@@ -72,7 +79,6 @@ export default function NewAccessoryBatchPage() {
 
   const staff = session.staff;
   const started = session.shop.started;
-  const canCost = can(staff, "view_cost");
   const canPrice = can(staff, "set_suggested_price");
   const title = started ? t("home.receiveAccessories") : t("home.enterAccessories");
 
@@ -95,7 +101,8 @@ export default function NewAccessoryBatchPage() {
     const cost = parseAmount(unitCost);
     const suggested = parseAmount(price);
     if (!quantity) return setError(t("errors.invalid_quantity"));
-    if (cost === undefined || suggested === undefined) return setError(t("errors.invalid_amount"));
+    if (cost == null) return setError(t("errors.cost_required"));
+    if (suggested === undefined) return setError(t("errors.invalid_amount"));
 
     setSaving(true);
     try {
@@ -106,7 +113,7 @@ export default function NewAccessoryBatchPage() {
         p_category: existing ? null : category,
         p_suggested_price: canPrice ? suggested ?? null : null,
         p_quantity: quantity,
-        p_unit_cost: canCost ? cost ?? null : null,
+        p_unit_cost: cost,
         p_source: started ? source : null,
         p_received_at: entryDateToTimestamp(date),
         p_note: note,
@@ -206,11 +213,9 @@ export default function NewAccessoryBatchPage() {
           <Field label={t("accessories.quantity")}>
             <input required dir="ltr" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} className={inputClass} />
           </Field>
-          {canCost && (
-            <Field label={`${t("accessories.unitCost")} (${t("common.optional")})`} hint={t("phones.costHint")}>
-              <input dir="ltr" inputMode="numeric" value={unitCost} onChange={(e) => setUnitCost(e.target.value)} className={inputClass} />
-            </Field>
-          )}
+          <Field label={t("accessories.unitCost")} hint={t("phones.costHint")}>
+            <input required dir="ltr" inputMode="numeric" value={unitCost} onChange={(e) => setUnitCost(e.target.value)} className={inputClass} />
+          </Field>
           {canPrice && (
             <Field
               label={`${t("phones.suggestedPrice")} (${t("common.optional")})`}

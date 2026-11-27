@@ -30,13 +30,13 @@ const BAD_IMEI = (() => { const v = imei(1); return v.slice(0, 14) + String((Num
 
 const RECEIVE = `select public.receive_phones($1, $2, $3, $4, $5, $6, $7, $8::jsonb) as n`;
 const receiveArgs = (o = {}) => [
-  o.model ?? M.global, o.condition ?? 'new', o.note ?? null, o.cost ?? null, o.price ?? null,
+  o.model ?? M.global, o.condition ?? 'new', o.note ?? null, 'cost' in o ? o.cost : 9000, o.price ?? null,
   o.source ?? null, o.at ?? null, JSON.stringify(o.phones ?? [{ imei: imei(1) }]),
 ];
 const BATCH = `select public.receive_accessory_batch($1, $2, $3, $4, $5, $6, $7, $8, $9) as id`;
 const batchArgs = (o = {}) => [
   o.accessory ?? null, o.name ?? 'كابل Type-C', o.category ?? 'كابلات', o.price ?? null,
-  o.qty ?? 10, o.cost ?? null, o.source ?? null, o.at ?? null, o.note ?? null,
+  o.qty ?? 10, 'cost' in o ? o.cost : 100, o.source ?? null, o.at ?? null, o.note ?? null,
 ];
 const DEBT = `select public.add_opening_debt($1, $2, $3, $4, $5, $6) as id`;
 const debtArgs = (o = {}) => [o.customer ?? null, o.name ?? 'زبون قديم', o.phone ?? null, o.amount ?? 3000, o.date ?? null, o.note ?? null];
@@ -100,16 +100,20 @@ test('receive_phones in setup mode: one model/cost/price for the batch, source �
   });
 });
 
-test('receive_phones: seller enters phones without cost or price; cost/price need permission (§2.3, §2.5)', async () => {
+test('receive_phones: cost is required; only staff who see cost enter stock; price is set by the owner (§11.9)', async () => {
+  // البائع بلا «رؤية التكلفة» لا يُدخل البضاعة
   await asUser(db, U.empA, async (tx) => {
-    assert.equal((await rows(tx, RECEIVE, receiveArgs()))[0].n, 1);
-    assert.match((await expectError(tx, RECEIVE, receiveArgs({ phones: [{ imei: imei(9) }], cost: 9000 }))).message, /forbidden/);
-    assert.match((await expectError(tx, RECEIVE, receiveArgs({ phones: [{ imei: imei(9) }], price: 11000 }))).message, /forbidden/);
+    assert.match((await expectError(tx, RECEIVE, receiveArgs())).message, /forbidden/);
   });
   await asUser(db, U.empACost, async (tx) => {
+    assert.match((await expectError(tx, RECEIVE, receiveArgs({ cost: null }))).message, /cost_required/);
     assert.equal((await rows(tx, RECEIVE, receiveArgs({ cost: 9000 })))[0].n, 1);
     const [p] = await rows(tx, `select cost from public.phones_v`);
     assert.equal(p.cost, 9000);
+    assert.match((await expectError(tx, RECEIVE, receiveArgs({ phones: [{ imei: imei(9) }], price: 11000 }))).message, /forbidden/);
+  });
+  await asUser(db, U.ownerA, async (tx) => {
+    assert.match((await expectError(tx, RECEIVE, receiveArgs({ cost: null }))).message, /cost_required/);
   });
 });
 
@@ -223,10 +227,13 @@ test('accessories: each purchase is a separate batch; dates set FIFO order; quan
   });
 });
 
-test('accessories: seller adds batches without cost; new accessory needs name and category', async () => {
+test('accessories: unit cost is required; only staff who see cost add batches; new accessory needs name and category', async () => {
   await asUser(db, U.empA, async (tx) => {
+    assert.match((await expectError(tx, BATCH, batchArgs())).message, /forbidden/);
+  });
+  await asUser(db, U.empACost, async (tx) => {
     await tx.query(BATCH, batchArgs());
-    assert.match((await expectError(tx, BATCH, batchArgs({ cost: 100 }))).message, /forbidden/);
+    assert.match((await expectError(tx, BATCH, batchArgs({ cost: null }))).message, /cost_required/);
     assert.match((await expectError(tx, BATCH, batchArgs({ price: 100 }))).message, /forbidden/);
     assert.match((await expectError(tx, BATCH, batchArgs({ category: ' ' }))).message, /invalid_accessory_category/);
     assert.match((await expectError(tx, BATCH, batchArgs({ qty: 0 }))).message, /invalid_quantity/);

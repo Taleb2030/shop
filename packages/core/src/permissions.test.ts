@@ -43,6 +43,9 @@ test('employee flags: can_see_cost / can_buy_used', () => {
   assert.equal(can(empCost, 'view_cost'), true);
   assert.equal(can(emp, 'buy_used'), false);
   assert.equal(can(empBuy, 'buy_used'), true);
+  // إدخال البضاعة لمن يرى التكلفة فقط (القسم 11.9)
+  assert.equal(can(emp, 'receive_stock'), false);
+  assert.equal(can(empCost, 'receive_stock'), true);
   // رؤية التكلفة لا تعطي التقارير
   assert.equal(can(empCost, 'view_reports'), false);
 });

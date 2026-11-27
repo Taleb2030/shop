@@ -7,7 +7,11 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', '..', 'migrations');
 
-export async function createDb() {
+/**
+ * keepSeedModels: القائمة العامة للموديلات (مثل هواتف آبل، القسم 11.8) تبقى.
+ * افتراضياً تُفرَّغ، لأن كل اختبار يُدخل موديلاته بمعرّفات ثابتة.
+ */
+export async function createDb({ keepSeedModels = false } = {}) {
   const db = await PGlite.create();
   await db.exec(await readFile(join(here, 'supabase-stub.sql'), 'utf8'));
   const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
@@ -19,6 +23,7 @@ export async function createDb() {
       throw err;
     }
   }
+  if (!keepSeedModels) await db.exec(`delete from public.models where shop_id is null`);
   return db;
 }
 

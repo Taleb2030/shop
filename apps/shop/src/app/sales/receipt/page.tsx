@@ -11,6 +11,10 @@ import { Alert, Button, Loading, Screen } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { errorMessage } from "@/i18n/labels";
 import { buildReceiptPdf, canShareFile, downloadFile, receiptNumber, shareFile, type ReceiptData } from "@/lib/receipt";
+import { can } from "@phone-shops/core";
+import { VoidSheet } from "@/components/VoidSheet";
+import { loadSaleDetails, type SaleDetails } from "@/lib/data";
+import { formatDate, formatMoney } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
 
@@ -29,6 +33,9 @@ function ReceiptView() {
   const [file, setFile] = useState<File | null>(null);
   const [version, setVersion] = useState(0);
   const [savingCustomer, setSavingCustomer] = useState(false);
+  const [details, setDetails] = useState<SaleDetails | null>(null);
+  const [voiding, setVoiding] = useState<{ kind: "sale" } | { kind: "return"; id: string } | null>(null);
+  const { locale } = useI18n();
 
   useEffect(() => {
     if (!session || !saleId) return;
@@ -39,6 +46,12 @@ function ReceiptView() {
       if (rpcError) return setError(errorMessage(rpcError, t));
       setData(rc as ReceiptData);
       setFile(null);
+      try {
+        const d = await loadSaleDetails(saleId);
+        if (!cancelled) setDetails(d);
+      } catch {
+        // الإرجاع والإلغاء يختفيان فقط
+      }
     })();
     return () => {
       cancelled = true;
@@ -106,7 +119,31 @@ function ReceiptView() {
               {t("sale.newSale")}
             </Link>
           </div>
+
+          {details && (
+            <SaleActions
+              details={details}
+              session={session}
+              locale={locale}
+              onVoidSale={() => setVoiding({ kind: "sale" })}
+              onVoidReturn={(id) => setVoiding({ kind: "return", id })}
+            />
+          )}
         </>
+      )}
+
+      {voiding && details && (
+        <VoidSheet
+          title={voiding.kind === "sale" ? t("void.saleTitle") : t("void.returnTitle")}
+          description={voiding.kind === "sale" ? t("void.saleHint") : t("void.returnHint")}
+          rpc={voiding.kind === "sale" ? "void_sale" : "void_return"}
+          args={voiding.kind === "sale" ? { p_sale_id: details.sale.id } : { p_return_id: voiding.id }}
+          onClose={() => setVoiding(null)}
+          onDone={() => {
+            setVoiding(null);
+            setVersion((v) => v + 1);
+          }}
+        />
       )}
 
       {savingCustomer && data && (
@@ -120,6 +157,72 @@ function ReceiptView() {
         />
       )}
     </Screen>
+  );
+}
+
+// الإرجاع والإلغاء والمرتجعات السابقة (القسم 2.11 و2.12).
+function SaleActions({
+  details,
+  session,
+  locale,
+  onVoidSale,
+  onVoidReturn,
+}: {
+  details: SaleDetails;
+  session: NonNullable<ReturnType<typeof useSession>["session"]>;
+  locale: "ar" | "en" | "fr";
+  onVoidSale: () => void;
+  onVoidReturn: (id: string) => void;
+}) {
+  const { t } = useI18n();
+  const staff = session.staff;
+  const sale = details.sale;
+  const voided = sale.status === "voided";
+  const returnable = !voided && details.items.some((i) => i.returned_qty < i.quantity);
+  const canReturn = returnable && can(staff, "process_return");
+  const canVoidSale = !voided && can(staff, "void", { createdBy: sale.staff_id, createdAt: sale.sold_at });
+
+  return (
+    <section className="mt-8 flex flex-col gap-3">
+      {voided && <Alert>{t("void.voidedBecause", { reason: sale.void_reason ?? "" })}</Alert>}
+      {canReturn && (
+        <Link href={`/sales/return?id=${sale.id}`} className="flex min-h-12 items-center justify-center rounded-xl border border-border font-semibold">
+          {t("return.title")}
+        </Link>
+      )}
+      {details.returns.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h2 className="font-semibold">{t("return.history")}</h2>
+          {details.returns.map((r) => {
+            const canVoid = !r.voided_at && can(staff, "void", { createdBy: r.staff_id, createdAt: r.created_at });
+            return (
+              <div key={r.id} className={`rounded-xl border border-border px-4 py-3 text-sm ${r.voided_at ? "opacity-60" : ""}`}>
+                <p className="font-semibold">
+                  {formatDate(r.created_at, locale)} · {r.staff_name}
+                </p>
+                <p className="text-muted">
+                  {t("return.value")}: {formatMoney(r.return_value, t)}
+                  {r.debt_cancelled > 0 && ` · ${t("return.debtCancelled")}: ${formatMoney(r.debt_cancelled, t)}`}
+                  {r.refund_amount > 0 && ` · ${t("return.refund")}: ${formatMoney(r.refund_amount, t)}`}
+                  {r.trade_in_returned && ` · ${t("return.tradeBackShort")}`}
+                </p>
+                {r.voided_at && <p className="text-danger">{t("void.voidedBecause", { reason: r.void_reason ?? "" })}</p>}
+                {canVoid && (
+                  <button type="button" onClick={() => onVoidReturn(r.id)} className="mt-1 text-danger underline">
+                    {t("void.action")}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {canVoidSale && (
+        <Button variant="ghost" onClick={onVoidSale} className="text-danger!">
+          {t("void.saleTitle")}
+        </Button>
+      )}
+    </section>
   );
 }
 

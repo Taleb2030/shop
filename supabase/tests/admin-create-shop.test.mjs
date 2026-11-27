@@ -152,7 +152,7 @@ test('new owner can read their own shop after creation; the admin still cannot r
     await actAs(tx, OWNER);
     await tx.exec('set local role authenticated');
     assert.deepEqual((await rows(tx, `select id from public.shops`)).map((r) => r.id), [id]);
-    assert.equal((await rows(tx, `select 1 from public.payment_methods`)).length, 7);
+    assert.equal((await rows(tx, `select 1 from public.payment_methods`)).length, 8);
 
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: ADMIN })]);
     assert.equal((await rows(tx, `select 1 from public.payment_methods`)).length, 0);

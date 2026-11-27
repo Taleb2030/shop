@@ -91,17 +91,22 @@ export default function Home() {
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {started && can(staff, "sell") && <Tile href="/sales/new" title={t("sale.title")} primary />}
         {started && <Tile href="/sales" title={t("sales.title")} />}
+        {started && <Tile href="/debts" title={t("debts.title")} />}
         {started && can(staff, "buy_used") && <Tile href="/stock/buy-used" title={t("buyUsed.title")} />}
+        {can(staff, "receive_stock") && (
         <Tile
           href="/stock/phones/new"
           title={started ? t("home.receivePhones") : t("home.enterPhones")}
           subtitle={counts ? t("home.phonesCount", { count: formatNumber(counts.phones) }) : undefined}
         />
+        )}
+        {can(staff, "receive_stock") && (
         <Tile
           href="/stock/accessories/new"
           title={started ? t("home.receiveAccessories") : t("home.enterAccessories")}
           subtitle={counts ? t("home.accessoriesCount", { count: formatNumber(counts.accessories) }) : undefined}
         />
+        )}
         <Tile href="/stock" title={t("home.stock")} />
         {(canOpeningDebt || !started) && (
           <Tile

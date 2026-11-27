@@ -15,6 +15,7 @@ import { errorMessage, labelOf } from "@/i18n/labels";
 import {
   loadAccessories,
   loadBatches,
+  loadCustomerCredit,
   loadModels,
   loadPaymentMethods,
   loadPhonesInStock,
@@ -77,6 +78,21 @@ export default function NewSalePage() {
   const [message, setMessage] = useState<{ tone: "danger" | "info"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
+  const [credit, setCredit] = useState<{ customerId: string; amount: number } | null>(null);
+
+  // رصيد الزبون المختار: يظهر «رصيد الزبون» كطريقة دفع إن كان له رصيد (القسم 11.7)
+  const chosenCustomerId = customer.kind === "existing" ? customer.customer.id : null;
+  useEffect(() => {
+    if (!chosenCustomerId) return;
+    let cancelled = false;
+    loadCustomerCredit(chosenCustomerId)
+      .then((amount) => !cancelled && setCredit({ customerId: chosenCustomerId, amount }))
+      .catch(() => !cancelled && setCredit(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [chosenCustomerId]);
+  const creditAmount = credit && credit.customerId === chosenCustomerId && (customerOn || payments.length > 0) ? credit.amount : 0;
 
   useEffect(() => {
     if (!session) return;
@@ -167,7 +183,11 @@ export default function NewSalePage() {
   const canBuyUsed = can(staff, "buy_used");
   const moneyMethods = catalog.methods.filter((m) => m.is_enabled && (m.kind === "cash" || m.kind === "app"));
   const payMethods = catalog.methods.filter(
-    (m) => m.is_enabled && m.kind !== "loan_offset" && (m.kind !== "trade_in" || canBuyUsed),
+    (m) =>
+      m.is_enabled &&
+      m.kind !== "loan_offset" &&
+      (m.kind !== "trade_in" || canBuyUsed) &&
+      (m.kind !== "customer_credit" || creditAmount > 0),
   );
   const remaining = total - paid;
   const hasDebt = payments.some((p) => p.method.kind === "debt");
@@ -195,6 +215,8 @@ export default function NewSalePage() {
     if (payments.some((p) => !parseAmount(p.amount))) return t("errors.invalid_amount");
     if (paid !== total) return t("errors.payments_mismatch");
     if (hasDebt && (customer.kind === "new" ? !customer.name.trim() : !customer.customer.name)) return t("errors.customer_name_required");
+    const creditLine = payments.find((p) => p.method.kind === "customer_credit");
+    if (creditLine && (parseAmount(creditLine.amount) ?? 0) > creditAmount) return t("errors.insufficient_credit");
     if (tradeLine) return oldPhoneError(oldPhone, t);
     return null;
   }
@@ -380,6 +402,7 @@ export default function NewSalePage() {
               className="min-h-11 rounded-xl border border-border px-3 disabled:opacity-40"
             >
               + {labelOf(m, t, "paymentMethods")}
+              {m.kind === "customer_credit" && <span className="ms-1 text-xs opacity-80">({formatMoney(creditAmount, t)})</span>}
             </button>
           ))}
         </div>

@@ -305,8 +305,13 @@ test('RLS: models — global for everyone, private only for its shop', async () 
   assert.deepEqual(await seen(U.empB), [M.global]);
 });
 
-test('RLS: employee can add a private model; cannot add a global one or one for another shop', async () => {
+test('RLS: employee who enters stock can add a private model; cannot add a global one or one for another shop', async () => {
+  // إدخال البضاعة لمن يرى التكلفة (11.9)؛ البائع بلا صلاحيات لا يضيف موديلات
   await asUser(db, U.empA, async (tx) => {
+    const e = await expectError(tx, `insert into public.models (shop_id, brand, name, storage) values ($1, 'Tecno', 'Z', '1GB')`, [S.A]);
+    assert.equal(e.code, '42501');
+  });
+  await asUser(db, U.empACost, async (tx) => {
     await tx.query(`insert into public.models (shop_id, brand, name, storage) values ($1, 'Tecno', 'Spark 10', '128GB')`, [S.A]);
     let e = await expectError(tx, `insert into public.models (shop_id, brand, name, storage) values (null, 'Tecno', 'X', '1GB')`);
     assert.equal(e.code, '42501');
@@ -439,7 +444,7 @@ test('payment methods: employee sees enabled only; owner sees all and manages th
   await asUser(db, U.ownerA, async (tx) => {
     await tx.query(`update public.payment_methods set is_enabled = false where shop_id = $1 and code = 'sedad'`, [S.A]);
     await tx.query(`insert into public.payment_methods (shop_id, name, kind, sort_order) values ($1, 'Click', 'app', 8)`, [S.A]);
-    assert.equal((await rows(tx, `select 1 from public.payment_methods`)).length, 8);
+    assert.equal((await rows(tx, `select 1 from public.payment_methods`)).length, 9);
     const e = await expectError(tx, `insert into public.payment_methods (shop_id, name, kind) values ($1, 'x', 'debt')`, [S.A]);
     assert.equal(e.code, '42501');
     // المالك يعيد تسمية عنصر افتراضي؛ الرمز يبقى (القسم 11)
@@ -453,7 +458,7 @@ test('payment methods: employee sees enabled only; owner sees all and manages th
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: U.empA })]);
     const codes = (await rows(tx, `select code from public.payment_methods`)).map((r) => r.code);
     assert.equal(codes.includes('sedad'), false);
-    assert.equal(codes.length, 7);
+    assert.equal(codes.length, 8);
     const r = await tx.query(`update public.payment_methods set is_enabled = true where shop_id = $1`, [S.A]);
     assert.equal(r.affectedRows, 0, 'employee cannot manage payment methods');
   });
