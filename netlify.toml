@@ -1,0 +1,29 @@
+# نشر تطبيق المحل (apps/shop) على Netlify كملفات ثابتة عبر HTTPS (القسم 1 و2.18 من المرجع).
+# لوحة Mauri-Alpha (apps/admin) لا تُنشر هنا.
+#
+# في Netlify ← Site configuration ← Environment variables أضف:
+#   NEXT_PUBLIC_SUPABASE_URL       = https://<project>.supabase.co
+#   NEXT_PUBLIC_SUPABASE_ANON_KEY  = المفتاح العام (anon) فقط — لا مفتاح service role أبداً
+
+[build]
+  base = "/"
+  command = "npm run build -w shop"
+  publish = "apps/shop/out"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# ملف قارئ الباركود (wasm): نوع صحيح وتخزين طويل.
+[[headers]]
+  for = "/zxing/*"
+  [headers.values]
+    Content-Type = "application/wasm"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# الكاميرا مسموحة لهذا الموقع فقط.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Permissions-Policy = "camera=(self)"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

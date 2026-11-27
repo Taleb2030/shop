@@ -6,11 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "copy:zxing": "node scripts/copy-zxing.mjs",
+    "predev": "node scripts/copy-zxing.mjs",
+    "prebuild": "node scripts/copy-zxing.mjs"
   },
   "dependencies": {
     "@phone-shops/core": "0.1.0",
     "@supabase/supabase-js": "^2.119.2",
+    "barcode-detector": "^3.2.5",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

@@ -5,7 +5,17 @@
   "common": {
     "loading": "Loading…",
     "back": "Back",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "currency": "{amount} MRU",
+    "optional": "optional",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "remove": "Remove",
+    "close": "Close",
+    "note": "Note"
   },
   "language": {
     "label": "Language",
@@ -52,10 +62,155 @@
     "call": "Call",
     "whatsapp": "WhatsApp"
   },
+  "subscription": {
+    "endsIn": "Your subscription ends in {days} days.",
+    "contact": "To renew, contact Mauri-Alpha:"
+  },
   "home": {
     "welcome": "Welcome, {name}",
     "setupMode": "Setup mode: enter your stock and old debts, then press “Start working”.",
-    "comingSoon": "Screens (stock, sales, debts…) are built in the next phases."
+    "comingSoon": "Sales, debts and money are built in the next phases.",
+    "enterPhones": "Enter phones",
+    "receivePhones": "Receive phones",
+    "phonesCount": "{count} phones in stock",
+    "enterAccessories": "Enter accessories",
+    "receiveAccessories": "Receive accessories",
+    "accessoriesCount": "{count} pieces in stock",
+    "stock": "Stock",
+    "openingDebts": "Opening debts",
+    "debtsCount": "{count} debts · {total}",
+    "startWorking": "Start working",
+    "startHint": "After entering stock and debts"
+  },
+  "models": {
+    "search": "Search for the model (e.g. iPhone 13)",
+    "private": "Private",
+    "change": "Change",
+    "addMissing": "Add a missing model",
+    "addTitle": "New model (private to your shop)",
+    "brand": "Brand",
+    "name": "Model",
+    "storage": "Storage",
+    "save": "Add model",
+    "emptyList": "The list is empty. Add the model you need.",
+    "noMatch": "No model with this name. Add it as a missing model."
+  },
+  "customers": {
+    "name": "Customer name",
+    "phone": "Customer phone",
+    "sameName": "Customers with a similar name — choose one:",
+    "orNew": "Or keep typing to create a new customer.",
+    "existing": "Saved customer",
+    "change": "Change"
+  },
+  "scanner": {
+    "start": "Scan with camera",
+    "stop": "Stop camera",
+    "hint": "Point the camera at the IMEI barcode on the phone box.",
+    "errors": {
+      "camera_https": "The camera needs a secure connection (HTTPS). Type the number, or open the app from its official link.",
+      "camera_denied": "Camera access was not allowed. Allow it in the browser settings, or type the number.",
+      "camera_unavailable": "Could not start the camera. Type the number."
+    }
+  },
+  "phones": {
+    "model": "Model",
+    "chooseModel": "Choose the model first.",
+    "condition": "Condition",
+    "conditions": {
+      "new": "New",
+      "used": "Used"
+    },
+    "conditionNoteHint": "Note for used phones (battery, scratches…)",
+    "cost": "Cost",
+    "costHint": "Cost of one phone in MRU. Can be completed later.",
+    "suggestedPrice": "Suggested price",
+    "priceHint": "A reference for sellers. The real price is entered at each sale.",
+    "nextScan": "Next: scan the phones",
+    "editBatch": "Edit batch details",
+    "manualImei": "Type IMEI",
+    "manualHint": "Phone without a box: dial ‎*#06#‎ on the phone to show the IMEI.",
+    "add": "Add",
+    "colorNext": "Color of the next phone",
+    "color": "Color",
+    "added": "Added {value}",
+    "imei2Added": "Second IMEI added {value}",
+    "addImei2": "+ Second IMEI",
+    "scanImei2For": "Scan or type the second IMEI of phone {value}.",
+    "scannedList": "Phones ({count})",
+    "noneYet": "No phone scanned yet.",
+    "saveCount": "Save {count} phones",
+    "saved": "{count} phones saved.",
+    "sameBatchAgain": "More phones with the same details",
+    "newBatch": "New batch"
+  },
+  "accessories": {
+    "choose": "Choose the accessory",
+    "search": "Search by name or category",
+    "new": "New accessory",
+    "name": "Accessory name",
+    "category": "Category",
+    "categoryHint": "e.g. cables, chargers, cases, earphones",
+    "inStock": "{count} in stock",
+    "quantity": "Quantity",
+    "unitCost": "Cost per piece",
+    "currentPrice": "Current price: {price}",
+    "save": "Save batch",
+    "saved": "Batch saved: {count} × {name}."
+  },
+  "stock": {
+    "tabs": {
+      "phones": "Phones",
+      "accessories": "Accessories"
+    },
+    "pieces": "{count} pcs",
+    "priceRange": "from {min} to {max}",
+    "noPrice": "No suggested price",
+    "noCost": "No cost",
+    "noPhones": "No phones in stock.",
+    "noAccessories": "No accessories in stock.",
+    "batch": "{count} pcs",
+    "batchWithCost": "{count} at {cost}",
+    "editPrice": "Edit price",
+    "editPhone": "Edit phone",
+    "deletePhone": "Delete this phone",
+    "confirmDeletePhone": "Delete the phone permanently? Only possible in setup mode.",
+    "deleteBatch": "Delete this batch",
+    "confirmDeleteBatch": "Delete the batch permanently? Only possible in setup mode.",
+    "source": "Source",
+    "sources": {
+      "opening": "Opening stock",
+      "supplier": "Supplier",
+      "capital": "Support / capital",
+      "customer_purchase": "Bought from customer",
+      "trade_in": "Trade-in"
+    },
+    "capitalHint": "Goods received as support, not paid for. Enter their real value as cost.",
+    "entryDate": "Entry date",
+    "entryDateHint": "Today by default. For old stock pick its purchase date — sales take from the oldest first."
+  },
+  "debts": {
+    "setupHint": "Old debts from the notebook. Not counted as profit, no effect on stock.",
+    "afterStartHint": "Forgotten opening debt: recorded with today's date; no profit, no effect on stock or balances.",
+    "add": "Add opening debt",
+    "list": "Debts ({count})",
+    "none": "No opening debts.",
+    "amount": "Amount",
+    "originalDate": "Original date",
+    "originalDateHint": "If left empty, the debt takes the “Start working” date.",
+    "dateAtStart": "Dated at start",
+    "delete": "Delete this debt",
+    "confirmDelete": "Delete the debt permanently? Only possible in setup mode."
+  },
+  "start": {
+    "explain": "Enter the money there is right now in each payment method: cash in the till and each app balance.",
+    "emptyIsZero": "An empty field = 0.",
+    "total": "Total",
+    "warningTitle": "Before starting, note:",
+    "warningBalances": "Opening balances are locked. Any later error is corrected through reconciliation.",
+    "warningProducts": "No product can be deleted after starting. Corrections go through stock counts.",
+    "warningSales": "Selling starts, and you cannot go back to setup mode.",
+    "confirm": "Yes, start working now"
   },
   "paymentMethods": {
     "cash": "Cash",
@@ -95,6 +250,24 @@
     "opening_balance_locked": "Opening balances are locked after starting. Correct differences through reconciliation.",
     "system_payment_method_cannot_be_deleted": "System payment methods cannot be deleted.",
     "model_not_available": "This model is not available to your shop.",
+    "model_exists": "This model is already in the list. Search for it and choose it.",
+    "invalid_imei": "Invalid IMEI: {value}. Check it has 15 digits and that you scanned the IMEI barcode, not another number.",
+    "duplicate_imei": "This number is already in the list: {value}",
+    "imei_in_stock": "This phone is already in stock: {value}",
+    "invalid_amount": "The amount must be a whole number in MRU.",
+    "invalid_quantity": "The quantity must be 1 or more.",
+    "invalid_date": "The date cannot be in the future.",
+    "invalid_source": "Invalid stock source.",
+    "invalid_condition": "Choose the phone condition.",
+    "no_phones": "Add at least one phone.",
+    "too_many_phones": "At most 200 phones at a time.",
+    "invalid_accessory_name": "Enter the accessory name.",
+    "invalid_accessory_category": "Enter the accessory category.",
+    "customer_name_required": "The customer name is required for a debt.",
+    "original_date_setup_only": "The original date is only available in setup mode. After starting, the debt is dated today.",
+    "missing_balance": "Enter the balance of every payment method (0 is fine).",
+    "invalid_balances": "Invalid opening balances.",
+    "not_found": "Item not found. Refresh the page.",
     "unknown": "An unexpected error occurred."
   }
 }

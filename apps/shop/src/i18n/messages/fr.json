@@ -5,7 +5,17 @@
   "common": {
     "loading": "Chargement…",
     "back": "Retour",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "currency": "{amount} MRU",
+    "optional": "facultatif",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "remove": "Retirer",
+    "close": "Fermer",
+    "note": "Note"
   },
   "language": {
     "label": "Langue",
@@ -52,10 +62,155 @@
     "call": "Appeler",
     "whatsapp": "WhatsApp"
   },
+  "subscription": {
+    "endsIn": "Votre abonnement se termine dans {days} jours.",
+    "contact": "Pour renouveler, contactez Mauri-Alpha :"
+  },
   "home": {
     "welcome": "Bonjour {name}",
     "setupMode": "Mode configuration : saisissez le stock et les anciennes dettes, puis appuyez sur « Commencer ».",
-    "comingSoon": "Les écrans (stock, ventes, dettes…) seront construits dans les prochaines phases."
+    "comingSoon": "Les ventes, les dettes et l'argent seront construits dans les prochaines phases.",
+    "enterPhones": "Saisir des téléphones",
+    "receivePhones": "Recevoir des téléphones",
+    "phonesCount": "{count} téléphones en stock",
+    "enterAccessories": "Saisir des accessoires",
+    "receiveAccessories": "Recevoir des accessoires",
+    "accessoriesCount": "{count} pièces en stock",
+    "stock": "Stock",
+    "openingDebts": "Dettes d'ouverture",
+    "debtsCount": "{count} dettes · {total}",
+    "startWorking": "Commencer",
+    "startHint": "Après la saisie du stock et des dettes"
+  },
+  "models": {
+    "search": "Rechercher le modèle (par ex. iPhone 13)",
+    "private": "Privé",
+    "change": "Changer",
+    "addMissing": "Ajouter un modèle manquant",
+    "addTitle": "Nouveau modèle (privé à votre boutique)",
+    "brand": "Marque",
+    "name": "Modèle",
+    "storage": "Stockage",
+    "save": "Ajouter le modèle",
+    "emptyList": "La liste est vide. Ajoutez le modèle dont vous avez besoin.",
+    "noMatch": "Aucun modèle de ce nom. Ajoutez-le comme modèle manquant."
+  },
+  "customers": {
+    "name": "Nom du client",
+    "phone": "Téléphone du client",
+    "sameName": "Clients avec un nom proche — choisissez-en un :",
+    "orNew": "Ou continuez à écrire pour créer un nouveau client.",
+    "existing": "Client enregistré",
+    "change": "Changer"
+  },
+  "scanner": {
+    "start": "Scanner avec la caméra",
+    "stop": "Arrêter la caméra",
+    "hint": "Pointez la caméra vers le code-barres IMEI de la boîte.",
+    "errors": {
+      "camera_https": "La caméra nécessite une connexion sécurisée (HTTPS). Saisissez le numéro, ou ouvrez l'application depuis son lien officiel.",
+      "camera_denied": "L'accès à la caméra n'est pas autorisé. Autorisez-le dans les réglages du navigateur, ou saisissez le numéro.",
+      "camera_unavailable": "Impossible de démarrer la caméra. Saisissez le numéro."
+    }
+  },
+  "phones": {
+    "model": "Modèle",
+    "chooseModel": "Choisissez d'abord le modèle.",
+    "condition": "État",
+    "conditions": {
+      "new": "Neuf",
+      "used": "Occasion"
+    },
+    "conditionNoteHint": "Note pour l'occasion (batterie, rayures…)",
+    "cost": "Coût",
+    "costHint": "Coût d'un téléphone en MRU. Peut être complété plus tard.",
+    "suggestedPrice": "Prix de vente conseillé",
+    "priceHint": "Une référence pour le vendeur. Le prix réel est saisi à chaque vente.",
+    "nextScan": "Suivant : scanner les téléphones",
+    "editBatch": "Modifier les infos du lot",
+    "manualImei": "Saisir l'IMEI",
+    "manualHint": "Téléphone sans boîte : composez ‎*#06#‎ sur le téléphone pour afficher l'IMEI.",
+    "add": "Ajouter",
+    "colorNext": "Couleur du téléphone suivant",
+    "color": "Couleur",
+    "added": "Ajouté {value}",
+    "imei2Added": "Deuxième IMEI ajouté {value}",
+    "addImei2": "+ Deuxième IMEI",
+    "scanImei2For": "Scannez ou saisissez le deuxième IMEI du téléphone {value}.",
+    "scannedList": "Téléphones ({count})",
+    "noneYet": "Aucun téléphone scanné.",
+    "saveCount": "Enregistrer {count} téléphones",
+    "saved": "{count} téléphones enregistrés.",
+    "sameBatchAgain": "D'autres téléphones avec les mêmes infos",
+    "newBatch": "Nouveau lot"
+  },
+  "accessories": {
+    "choose": "Choisissez l'accessoire",
+    "search": "Rechercher par nom ou catégorie",
+    "new": "Nouvel accessoire",
+    "name": "Nom de l'accessoire",
+    "category": "Catégorie",
+    "categoryHint": "par ex. câbles, chargeurs, coques, écouteurs",
+    "inStock": "{count} en stock",
+    "quantity": "Quantité",
+    "unitCost": "Coût par pièce",
+    "currentPrice": "Prix actuel : {price}",
+    "save": "Enregistrer le lot",
+    "saved": "Lot enregistré : {count} × {name}."
+  },
+  "stock": {
+    "tabs": {
+      "phones": "Téléphones",
+      "accessories": "Accessoires"
+    },
+    "pieces": "{count} pcs",
+    "priceRange": "de {min} à {max}",
+    "noPrice": "Sans prix conseillé",
+    "noCost": "Sans coût",
+    "noPhones": "Aucun téléphone en stock.",
+    "noAccessories": "Aucun accessoire en stock.",
+    "batch": "{count} pcs",
+    "batchWithCost": "{count} à {cost}",
+    "editPrice": "Modifier le prix",
+    "editPhone": "Modifier le téléphone",
+    "deletePhone": "Supprimer ce téléphone",
+    "confirmDeletePhone": "Supprimer définitivement le téléphone ? Possible seulement en mode configuration.",
+    "deleteBatch": "Supprimer ce lot",
+    "confirmDeleteBatch": "Supprimer définitivement le lot ? Possible seulement en mode configuration.",
+    "source": "Provenance",
+    "sources": {
+      "opening": "Stock d'ouverture",
+      "supplier": "Fournisseur",
+      "capital": "Soutien / capital",
+      "customer_purchase": "Acheté à un client",
+      "trade_in": "Échange"
+    },
+    "capitalHint": "Marchandise reçue en soutien, non payée. Saisissez sa valeur réelle comme coût.",
+    "entryDate": "Date d'entrée",
+    "entryDateHint": "Aujourd'hui par défaut. Pour l'ancien stock, choisissez sa date d'achat : les ventes prennent d'abord le plus ancien."
+  },
+  "debts": {
+    "setupHint": "Anciennes dettes du cahier. Pas comptées comme bénéfice, sans effet sur le stock.",
+    "afterStartHint": "Dette d'ouverture oubliée : enregistrée à la date du jour ; sans bénéfice, sans effet sur le stock ni les soldes.",
+    "add": "Ajouter une dette d'ouverture",
+    "list": "Dettes ({count})",
+    "none": "Aucune dette d'ouverture.",
+    "amount": "Montant",
+    "originalDate": "Date d'origine",
+    "originalDateHint": "Si vide, la dette prend la date de « Commencer ».",
+    "dateAtStart": "Datée au démarrage",
+    "delete": "Supprimer cette dette",
+    "confirmDelete": "Supprimer définitivement la dette ? Possible seulement en mode configuration."
+  },
+  "start": {
+    "explain": "Saisissez l'argent disponible maintenant dans chaque moyen de paiement : les espèces en caisse et le solde de chaque application.",
+    "emptyIsZero": "Un champ vide = 0.",
+    "total": "Total",
+    "warningTitle": "Avant de commencer, notez :",
+    "warningBalances": "Les soldes d'ouverture sont verrouillés. Toute erreur se corrige ensuite par le rapprochement.",
+    "warningProducts": "Aucun produit ne peut être supprimé après le démarrage. Les corrections passent par l'inventaire.",
+    "warningSales": "La vente commence, et on ne peut pas revenir au mode configuration.",
+    "confirm": "Oui, commencer maintenant"
   },
   "paymentMethods": {
     "cash": "Espèces",
@@ -95,6 +250,24 @@
     "opening_balance_locked": "Les soldes d'ouverture sont verrouillés après le démarrage. Corrigez les écarts par le rapprochement.",
     "system_payment_method_cannot_be_deleted": "Les moyens de paiement du système ne peuvent pas être supprimés.",
     "model_not_available": "Ce modèle n'est pas disponible pour votre boutique.",
+    "model_exists": "Ce modèle est déjà dans la liste. Recherchez-le et choisissez-le.",
+    "invalid_imei": "IMEI invalide : {value}. Vérifiez qu'il a 15 chiffres et que vous avez scanné le code-barres IMEI, pas un autre numéro.",
+    "duplicate_imei": "Ce numéro est déjà dans la liste : {value}",
+    "imei_in_stock": "Ce téléphone est déjà en stock : {value}",
+    "invalid_amount": "Le montant doit être un nombre entier en MRU.",
+    "invalid_quantity": "La quantité doit être 1 ou plus.",
+    "invalid_date": "La date ne peut pas être dans le futur.",
+    "invalid_source": "Provenance du stock invalide.",
+    "invalid_condition": "Choisissez l'état du téléphone.",
+    "no_phones": "Ajoutez au moins un téléphone.",
+    "too_many_phones": "200 téléphones au maximum à la fois.",
+    "invalid_accessory_name": "Saisissez le nom de l'accessoire.",
+    "invalid_accessory_category": "Saisissez la catégorie de l'accessoire.",
+    "customer_name_required": "Le nom du client est obligatoire pour une dette.",
+    "original_date_setup_only": "La date d'origine n'est disponible qu'en mode configuration. Après le démarrage, la dette est datée du jour.",
+    "missing_balance": "Saisissez le solde de chaque moyen de paiement (0 accepté).",
+    "invalid_balances": "Soldes d'ouverture invalides.",
+    "not_found": "Élément introuvable. Actualisez la page.",
     "unknown": "Une erreur inattendue s'est produite."
   }
 }

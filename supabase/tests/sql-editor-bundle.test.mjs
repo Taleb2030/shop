@@ -15,6 +15,7 @@ const PHASES = [
   { file: 'phase-1-foundation.sql', from: '20261126000001', to: '20261126000011' },
   { file: 'phase-2-admin-create-shop.sql', from: '20261126000012', to: '20261126000012' },
   { file: 'phase-3-login.sql', from: '20261126000013', to: '20261126000013' },
+  { file: 'phase-4-setup-mode.sql', from: '20261127000014', to: '20261127000014' },
 ];
 
 for (const p of PHASES) {

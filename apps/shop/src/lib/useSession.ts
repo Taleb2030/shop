@@ -8,14 +8,15 @@ import { loadSession, routeFor, signOut, signOutReplaced, type SessionInfo } fro
 const HEARTBEAT_MS = 60_000;
 
 /**
- * يحمي صفحات التطبيق بعد الدخول. page هي الصفحة الحالية؛ إن كان مكان المستخدم غيرها يُعاد توجيهه:
+ * يحمي صفحات التطبيق بعد الدخول. page: "app" لكل صفحات التطبيق العادية، أو صفحة خاصة.
+ * إن كان مكان المستخدم غيرها يُعاد توجيهه:
  * - بلا جلسة ← /login
  * - نُقلت الجلسة إلى جهاز آخر ← خروج + /login مع رسالة
  * - كلمة مرور مؤقتة ← /change-password
  * - محل منتهٍ أو موقوف ← /locked
  * يُعاد الفحص كل دقيقة وعند العودة إلى التطبيق، فيخرج الجهاز القديم بعد نقل الجلسة.
  */
-export function useSession(page: "/" | "/change-password" | "/locked") {
+export function useSession(page: "app" | "/change-password" | "/locked") {
   const router = useRouter();
   const { locale, setLocale } = useI18n();
   const [session, setSession] = useState<SessionInfo | null>(null);
@@ -49,7 +50,8 @@ export function useSession(page: "/" | "/change-password" | "/locked") {
       // لغة المستخدم المحفوظة في حسابه (القسم 11.4)
       if (s.staff.locale !== localeRef.current) setLocale(s.staff.locale);
       const target = routeFor(s);
-      if (target !== page) {
+      const here = target === "/" ? "app" : target;
+      if (here !== page) {
         router.replace(target);
         return;
       }
