@@ -11,6 +11,8 @@ import { formatMoney, formatNumber } from "@/lib/format";
 import { loadBatches, loadOpeningDebts, loadPhonesInStock } from "@/lib/data";
 import type { SessionInfo } from "@/lib/session";
 import { useSession } from "@/lib/useSession";
+import { loadBalances, loadTodaySummary, type Balance, type TodaySummary } from "@/lib/data";
+import { labelOf } from "@/i18n/labels";
 
 interface Counts {
   phones: number;
@@ -86,12 +88,14 @@ export default function Home() {
       <div className="mt-6 flex flex-col gap-3">
         <SubscriptionNotice session={session} />
         {!started && <Alert tone="info">{t("home.setupMode")}</Alert>}
+        {started && can(staff, "view_reports") && <OwnerToday />}
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {started && can(staff, "sell") && <Tile href="/sales/new" title={t("sale.title")} primary />}
         {started && <Tile href="/sales" title={t("sales.title")} />}
         {started && <Tile href="/debts" title={t("debts.title")} />}
+        {started && <Tile href="/money" title={t("money.title")} />}
         {started && can(staff, "buy_used") && <Tile href="/stock/buy-used" title={t("buyUsed.title")} />}
         {can(staff, "receive_stock") && (
         <Tile
@@ -128,5 +132,57 @@ export default function Home() {
         {t("common.signOut")}
       </Button>
     </Screen>
+  );
+}
+
+// ملخص اليوم والأرصدة للمالك (الشاشة 4). الأرباح في المرحلة 8.
+function OwnerToday() {
+  const { t } = useI18n();
+  const [summary, setSummary] = useState<TodaySummary | null>(null);
+  const [balances, setBalances] = useState<Balance[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([loadTodaySummary(), loadBalances()])
+      .then(([s, b]) => {
+        if (cancelled) return;
+        setSummary(s);
+        setBalances(b.filter((x) => x.is_enabled || x.expected !== 0));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!summary || !balances) return null;
+  const total = balances.reduce((s, b) => s + b.expected, 0);
+  const row = (label: string, value: string) => (
+    <div className="flex items-center justify-between py-1">
+      <span className="text-muted">{label}</span>
+      <span className="font-semibold">{value}</span>
+    </div>
+  );
+
+  return (
+    <section className="rounded-2xl border border-border p-4 text-sm">
+      <h2 className="mb-2 text-base font-semibold">{t("today.title")}</h2>
+      {row(t("today.sales", { count: summary.sales_count }), formatMoney(summary.sales_total, t))}
+      {summary.returns_total > 0 && row(t("today.returns"), formatMoney(summary.returns_total, t))}
+      {row(t("today.services"), formatMoney(summary.services_total, t))}
+      {row(t("today.expenses"), formatMoney(summary.expenses_total, t))}
+      {summary.debt_payments_total > 0 && row(t("today.debtPayments"), formatMoney(summary.debt_payments_total, t))}
+      <div className="my-2 border-t border-border" />
+      <div className="flex items-center justify-between py-1 text-base">
+        <span className="font-semibold">{t("money.balances")}</span>
+        <span className="font-bold">{formatMoney(total, t)}</span>
+      </div>
+      {balances.map((b) => (
+        <div key={b.payment_method_id} className="flex items-center justify-between py-0.5">
+          <span className="text-muted">{labelOf(b, t, "paymentMethods")}</span>
+          <span className={b.expected < 0 ? "text-danger" : ""}>{formatMoney(b.expected, t)}</span>
+        </div>
+      ))}
+    </section>
   );
 }

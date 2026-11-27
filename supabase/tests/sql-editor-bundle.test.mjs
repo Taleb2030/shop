@@ -22,6 +22,7 @@ const PHASES = [
   { file: 'models-apple.sql', from: '20261127000018', to: '20261127000018' },
   { file: 'cost-a-enums.sql', from: '20261127000019', to: '20261127000019' },
   { file: 'cost-b-required-and-extra.sql', from: '20261127000020', to: '20261127000020' },
+  { file: 'phase-7-money.sql', from: '20261127000021', to: '20261127000021' },
 ];
 
 for (const p of PHASES) {

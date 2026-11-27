@@ -248,3 +248,107 @@ export interface SaleDetails {
 export async function loadSaleDetails(saleId: string): Promise<SaleDetails> {
   return check(await supabase().rpc("sale_details", { p_sale_id: saleId })) as SaleDetails;
 }
+
+// ------------------------------------------------------------------
+// المرحلة 7: المال
+// ------------------------------------------------------------------
+
+export interface ExpenseCategory {
+  id: string;
+  code: string | null;
+  name: string | null;
+  is_enabled: boolean;
+  sort_order: number;
+}
+
+export async function loadExpenseCategories(): Promise<ExpenseCategory[]> {
+  return check(await supabase().from("expense_categories").select("id, code, name, is_enabled, sort_order").order("sort_order"));
+}
+
+export interface StaffMember {
+  id: string;
+  display_name: string;
+  role: "owner" | "employee";
+  is_active: boolean;
+}
+
+export async function loadStaff(): Promise<StaffMember[]> {
+  return check(await supabase().from("staff").select("id, display_name, role, is_active").order("display_name"));
+}
+
+export interface Balance {
+  payment_method_id: string;
+  code: string | null;
+  name: string | null;
+  kind: "cash" | "app";
+  is_enabled: boolean;
+  opening_balance: number;
+  total_in: number;
+  total_out: number;
+  expected: number;
+  last_reconciled_at: string | null;
+}
+
+/** الأرصدة المتوقعة (للمالك فقط، القسم 2.13). */
+export async function loadBalances(): Promise<Balance[]> {
+  return check(await supabase().rpc("balances")) as Balance[];
+}
+
+export interface TodaySummary {
+  sales_count: number;
+  sales_total: number;
+  returns_total: number;
+  expenses_total: number;
+  services_total: number;
+  services_cost: number;
+  debt_payments_total: number;
+}
+
+export async function loadTodaySummary(): Promise<TodaySummary> {
+  return check(await supabase().rpc("today_summary")) as TodaySummary;
+}
+
+export interface MoneyLogRow {
+  id: string;
+  type: string;
+  direction: "in" | "out";
+  amount: number;
+  method_code: string | null;
+  method_name: string | null;
+  method_kind: string;
+  category_code: string | null;
+  category_name: string | null;
+  staff_id: string;
+  staff_name: string;
+  subject_name: string | null;
+  customer_name: string | null;
+  sale_id: string | null;
+  receipt_no: number | null;
+  related_transaction_id: string | null;
+  transfer_group_id: string | null;
+  reference_no: string | null;
+  note: string | null;
+  created_at: string;
+  voided_at: string | null;
+  void_reason: string | null;
+}
+
+export async function loadMoneyLog(from: string, to: string): Promise<MoneyLogRow[]> {
+  return check(await supabase().rpc("money_log", { p_from: from, p_to: to })) as MoneyLogRow[];
+}
+
+export interface StaffLoans {
+  staff_id: string;
+  display_name: string;
+  open_total: number;
+  loans: { id: string; amount: number; remaining: number; status: string; due_date: string | null; created_at: string; note: string | null }[];
+}
+
+export async function loadStaffLoans(): Promise<StaffLoans[]> {
+  return check(await supabase().rpc("staff_loans")) as StaffLoans[];
+}
+
+/** سلفة بائع مفتوحة (للمالك، أو البائع لنفسه). null = غير مسموح برؤيتها. */
+export async function loadStaffLoanBalance(staffId: string): Promise<number | null> {
+  return check(await supabase().rpc("staff_loan_balance", { p_staff_id: staffId })) as number | null;
+}

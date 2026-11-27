@@ -70,7 +70,7 @@
   "home": {
     "welcome": "Welcome, {name}",
     "setupMode": "Setup mode: enter your stock and old debts, then press “Start working”.",
-    "comingSoon": "Money (expenses, services, balances and reconciliation) is built in the next phase.",
+    "comingSoon": "Profits, stock counts and logs are built in the next phase.",
     "enterPhones": "Enter phones",
     "receivePhones": "Receive phones",
     "phonesCount": "{count} phones in stock",
@@ -225,7 +225,8 @@
     "paid": "Payment of {paid} recorded.",
     "paidWithDeposit": "Payment of {paid} recorded; the extra {deposit} was added to the customer’s credit.",
     "oldestFirst": "Total {total}. The payment goes to the oldest debt first.",
-    "extraAsDeposit": "The amount above the debt ({amount}) is kept as the customer’s credit."
+    "extraAsDeposit": "The amount above the debt ({amount}) is kept as the customer’s credit.",
+    "staffLoans": "Seller advances"
   },
   "start": {
     "explain": "Enter the money there is right now in each payment method: cash in the till and each app balance.",
@@ -325,7 +326,13 @@
     "credit_already_used": "This credit was used. Void what used it first.",
     "model_fields_required": "Enter the brand, model and storage.",
     "cost_required": "The purchase price (cost) is required.",
-    "invalid_cost_kind": "Choose the type of cost."
+    "invalid_cost_kind": "Choose the type of cost.",
+    "invalid_category": "Choose the category.",
+    "loan_offset_needs_staff": "Choose the seller to deduct the advance.",
+    "loan_offset_exceeds": "The deduction exceeds the seller’s open advance.",
+    "same_method": "Choose two different methods.",
+    "invalid_loan_debtor": "Advances are for sellers. If you take the money yourself, it is an “owner withdrawal”.",
+    "loan_has_payments": "Part of this advance was repaid, so it cannot be voided. Void the repayment first."
   },
   "sale": {
     "title": "Sell",
@@ -452,5 +459,110 @@
     "hint": "Added to the phone’s cost and counted when it is sold. Not an expense.",
     "voidHint": "Void “{kind}” of {amount}: it is removed from the phone’s cost and its payment is cancelled.",
     "failedAfterSave": "Saved, but the extra cost could not be recorded. Add it from Stock → “Add cost”."
+  },
+  "today": {
+    "title": "Today",
+    "sales": "Sales ({count})",
+    "returns": "Returns",
+    "services": "Services",
+    "expenses": "Expenses",
+    "debtPayments": "Debt payments"
+  },
+  "money": {
+    "title": "Money",
+    "balances": "Balances",
+    "lastReconciled": "last reconciled {date}",
+    "expectedHint": "Expected balance = opening + money in − money out. Correct it with reconciliation.",
+    "actions": {
+      "expense": "Expense",
+      "service": "Service",
+      "loan": "Advance",
+      "owner": "Owner moves",
+      "supplier": "Supplier payment",
+      "reconcile": "Reconcile"
+    },
+    "hints": {
+      "expense": "Rent, electricity, salaries…",
+      "service": "Repair, data transfer…",
+      "loan": "Money lent out",
+      "owner": "Transfer, withdraw, deposit",
+      "supplier": "Paying for stock",
+      "reconcile": "Count the real money"
+    },
+    "log": "Money log",
+    "negativeWarning": "Note: the expected balance of “{method}” will become {amount}. Allowed, but check the amount.",
+    "category": "Category",
+    "staffSubject": "Seller concerned",
+    "staffSubjectHint": "For salaries or anything given to a seller. Shows “Advance deduction” if they have an open advance.",
+    "loanOpen": "This seller has an open advance: {amount}. You can deduct it with an “Advance deduction” line.",
+    "addLine": "+ Another payment method",
+    "saveExpense": "Save expense · {amount}",
+    "expenseSaved": "Expense recorded ({amount}).",
+    "serviceNote": "Service description",
+    "serviceNoteHint": "e.g. screen replacement, data transfer, unlock",
+    "serviceAmount": "Amount paid by the customer",
+    "serviceCostToggle": "The service has a cost (part, technician…)",
+    "serviceCost": "Cost",
+    "serviceCostHint": "Deducted from the service profit; not recorded as an expense.",
+    "serviceProfit": "Service profit",
+    "serviceSaved": "Service recorded. Profit: {profit}.",
+    "loanHint": "Money lent to a person or a seller. Not an expense and does not reduce profit. If you take the money yourself, it is an “owner withdrawal”.",
+    "loanTo": {
+      "person": "To a person",
+      "staff": "To a seller"
+    },
+    "chooseStaff": "Choose the seller.",
+    "loanSaved": "Advance recorded ({amount}).",
+    "ownerHint": "These do not affect profit.",
+    "ownerKinds": {
+      "transfer": "Transfer",
+      "withdrawal": "Withdraw",
+      "deposit": "Deposit"
+    },
+    "ownerSaved": {
+      "transfer": "Transfer recorded ({amount}).",
+      "withdrawal": "Withdrawal recorded ({amount}).",
+      "deposit": "Deposit recorded ({amount})."
+    },
+    "from": "From",
+    "to": "To",
+    "depositHint": "Your own money, or outside support (say so in the note).",
+    "supplierHint": "What you paid the supplier today. Not an expense (no supplier debts in this version).",
+    "supplierSaved": "Supplier payment recorded ({amount}).",
+    "reconcileHint": "Count the real money and enter it for each method. An empty field = not reconciled now.",
+    "expected": "Expected",
+    "actual": "Actual",
+    "shortage": "Shortage {amount}",
+    "surplus": "Surplus {amount}",
+    "matches": "Matches ✓",
+    "reconcileConfirm": "The balance will be corrected to the actual amount and the difference recorded in your name. A shortage lowers net profit; a surplus raises it.",
+    "reconcileYes": "Yes, reconcile",
+    "reconciled": "Reconciliation done.",
+    "enterActual": "Enter the actual balance of at least one method.",
+    "ranges": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "7 days"
+    },
+    "noMoves": "No movements in this period.",
+    "types": {
+      "sale_payment": "Sale payment",
+      "debt_payment": "Debt payment",
+      "expense": "Expense",
+      "stock_purchase": "Supplier payment",
+      "used_phone_purchase": "Used phone purchase",
+      "service": "Service",
+      "service_cost": "Service cost",
+      "loan": "Advance",
+      "refund": "Return refund",
+      "phone_tax": "Phone tax",
+      "transfer": "Transfer",
+      "owner_withdrawal": "Owner withdrawal",
+      "owner_deposit": "Owner deposit",
+      "reconciliation": "Reconciliation",
+      "customer_deposit": "Customer deposit",
+      "customer_withdrawal": "Customer withdrawal",
+      "phone_cost": "Phone cost"
+    }
   }
 }

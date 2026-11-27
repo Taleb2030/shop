@@ -70,7 +70,7 @@
   "home": {
     "welcome": "Bonjour {name}",
     "setupMode": "Mode configuration : saisissez le stock et les anciennes dettes, puis appuyez sur « Commencer ».",
-    "comingSoon": "L’argent (dépenses, services, soldes et rapprochement) est construit dans la prochaine phase.",
+    "comingSoon": "Les bénéfices, l’inventaire et les journaux arrivent à la prochaine phase.",
     "enterPhones": "Saisir des téléphones",
     "receivePhones": "Recevoir des téléphones",
     "phonesCount": "{count} téléphones en stock",
@@ -225,7 +225,8 @@
     "paid": "Paiement de {paid} enregistré.",
     "paidWithDeposit": "Paiement de {paid} enregistré ; le surplus de {deposit} a été ajouté au solde du client.",
     "oldestFirst": "Total {total}. Le paiement va d’abord à la dette la plus ancienne.",
-    "extraAsDeposit": "Le montant au-delà de la dette ({amount}) est gardé comme solde du client."
+    "extraAsDeposit": "Le montant au-delà de la dette ({amount}) est gardé comme solde du client.",
+    "staffLoans": "Avances des vendeurs"
   },
   "start": {
     "explain": "Saisissez l'argent disponible maintenant dans chaque moyen de paiement : les espèces en caisse et le solde de chaque application.",
@@ -325,7 +326,13 @@
     "credit_already_used": "Ce solde a été utilisé. Annulez d’abord ce qui l’a utilisé.",
     "model_fields_required": "Saisissez la marque, le modèle et le stockage.",
     "cost_required": "Le prix d’achat (coût) est obligatoire.",
-    "invalid_cost_kind": "Choisissez le type de coût."
+    "invalid_cost_kind": "Choisissez le type de coût.",
+    "invalid_category": "Choisissez la catégorie.",
+    "loan_offset_needs_staff": "Choisissez le vendeur pour retenir l’avance.",
+    "loan_offset_exceeds": "La retenue dépasse l’avance ouverte du vendeur.",
+    "same_method": "Choisissez deux moyens différents.",
+    "invalid_loan_debtor": "Les avances sont pour les vendeurs. Si vous prenez l’argent vous-même, c’est un « retrait du propriétaire ».",
+    "loan_has_payments": "Une partie de cette avance a été remboursée ; elle ne peut pas être annulée. Annulez d’abord le remboursement."
   },
   "sale": {
     "title": "Vendre",
@@ -452,5 +459,110 @@
     "hint": "Ajouté au coût du téléphone et pris en compte à sa vente. Pas une dépense.",
     "voidHint": "Annuler « {kind} » de {amount} : retiré du coût du téléphone, son paiement est annulé.",
     "failedAfterSave": "Enregistré, mais le coût supplémentaire n’a pas pu être ajouté. Ajoutez-le depuis Stock → « Ajouter un coût »."
+  },
+  "today": {
+    "title": "Aujourd’hui",
+    "sales": "Ventes ({count})",
+    "returns": "Retours",
+    "services": "Services",
+    "expenses": "Dépenses",
+    "debtPayments": "Paiements de dettes"
+  },
+  "money": {
+    "title": "Argent",
+    "balances": "Soldes",
+    "lastReconciled": "dernier rapprochement {date}",
+    "expectedHint": "Solde attendu = ouverture + entrées − sorties. Corrigez-le par le rapprochement.",
+    "actions": {
+      "expense": "Dépense",
+      "service": "Service",
+      "loan": "Avance",
+      "owner": "Mouvements du propriétaire",
+      "supplier": "Paiement fournisseur",
+      "reconcile": "Rapprochement"
+    },
+    "hints": {
+      "expense": "Loyer, électricité, salaires…",
+      "service": "Réparation, transfert de données…",
+      "loan": "Argent prêté",
+      "owner": "Transfert, retrait, apport",
+      "supplier": "Payer la marchandise",
+      "reconcile": "Compter l’argent réel"
+    },
+    "log": "Journal de l’argent",
+    "negativeWarning": "Attention : le solde attendu de « {method} » deviendra {amount}. C’est permis, mais vérifiez le montant.",
+    "category": "Catégorie",
+    "staffSubject": "Vendeur concerné",
+    "staffSubjectHint": "Pour les salaires ou ce qui est donné à un vendeur. Affiche « Retenue sur avance » s’il a une avance ouverte.",
+    "loanOpen": "Ce vendeur a une avance ouverte : {amount}. Vous pouvez la retenir avec une ligne « Retenue sur avance ».",
+    "addLine": "+ Autre moyen de paiement",
+    "saveExpense": "Enregistrer la dépense · {amount}",
+    "expenseSaved": "Dépense enregistrée ({amount}).",
+    "serviceNote": "Description du service",
+    "serviceNoteHint": "par ex. changement d’écran, transfert de données, déblocage",
+    "serviceAmount": "Montant payé par le client",
+    "serviceCostToggle": "Le service a un coût (pièce, technicien…)",
+    "serviceCost": "Coût",
+    "serviceCostHint": "Déduit du bénéfice du service ; pas enregistré comme dépense.",
+    "serviceProfit": "Bénéfice du service",
+    "serviceSaved": "Service enregistré. Bénéfice : {profit}.",
+    "loanHint": "Argent prêté à une personne ou à un vendeur. Pas une dépense, ne réduit pas le bénéfice. Si vous prenez l’argent vous-même, c’est un « retrait du propriétaire ».",
+    "loanTo": {
+      "person": "À une personne",
+      "staff": "À un vendeur"
+    },
+    "chooseStaff": "Choisissez le vendeur.",
+    "loanSaved": "Avance enregistrée ({amount}).",
+    "ownerHint": "N’affectent pas le bénéfice.",
+    "ownerKinds": {
+      "transfer": "Transfert",
+      "withdrawal": "Retrait",
+      "deposit": "Apport"
+    },
+    "ownerSaved": {
+      "transfer": "Transfert enregistré ({amount}).",
+      "withdrawal": "Retrait enregistré ({amount}).",
+      "deposit": "Apport enregistré ({amount})."
+    },
+    "from": "De",
+    "to": "Vers",
+    "depositHint": "Votre propre argent, ou un soutien extérieur (précisez-le dans la note).",
+    "supplierHint": "Ce que vous avez payé au fournisseur aujourd’hui. Pas une dépense (pas de dettes fournisseurs dans cette version).",
+    "supplierSaved": "Paiement fournisseur enregistré ({amount}).",
+    "reconcileHint": "Comptez l’argent réel et saisissez-le pour chaque moyen. Champ vide = pas de rapprochement maintenant.",
+    "expected": "Attendu",
+    "actual": "Réel",
+    "shortage": "Manque {amount}",
+    "surplus": "Excédent {amount}",
+    "matches": "Conforme ✓",
+    "reconcileConfirm": "Le solde sera corrigé au montant réel et l’écart enregistré à votre nom. Un manque réduit le bénéfice net ; un excédent l’augmente.",
+    "reconcileYes": "Oui, rapprocher",
+    "reconciled": "Rapprochement effectué.",
+    "enterActual": "Saisissez le solde réel d’au moins un moyen.",
+    "ranges": {
+      "today": "Aujourd’hui",
+      "yesterday": "Hier",
+      "week": "7 jours"
+    },
+    "noMoves": "Aucun mouvement sur cette période.",
+    "types": {
+      "sale_payment": "Paiement de vente",
+      "debt_payment": "Paiement de dette",
+      "expense": "Dépense",
+      "stock_purchase": "Paiement fournisseur",
+      "used_phone_purchase": "Achat d’occasion",
+      "service": "Service",
+      "service_cost": "Coût du service",
+      "loan": "Avance",
+      "refund": "Remboursement de retour",
+      "phone_tax": "Taxe téléphone",
+      "transfer": "Transfert",
+      "owner_withdrawal": "Retrait du propriétaire",
+      "owner_deposit": "Apport du propriétaire",
+      "reconciliation": "Rapprochement",
+      "customer_deposit": "Dépôt client",
+      "customer_withdrawal": "Retrait client",
+      "phone_cost": "Coût du téléphone"
+    }
   }
 }
