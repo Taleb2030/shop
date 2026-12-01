@@ -128,6 +128,7 @@ export default function Home() {
           />
         )}
         {!started && can(staff, "start_shop") && <Tile href="/start" title={t("home.startWorking")} subtitle={t("home.startHint")} primary />}
+        <Tile href="/settings" title={t("settings.title")} />
       </div>
 
       <Button variant="ghost" onClick={() => void logout()} className="mt-8">

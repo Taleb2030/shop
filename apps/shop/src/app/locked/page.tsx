@@ -1,5 +1,7 @@
 "use client";
 
+import { can } from "@phone-shops/core";
+import { ExportData } from "@/components/ExportData";
 import { Button, Loading, Screen } from "@/components/ui";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -56,6 +58,14 @@ export default function LockedPage() {
             {t("locked.whatsapp")}
           </a>
         </div>
+      )}
+
+      {/* البيانات تبقى للمالك: نسخة Excel قراءة فقط (11.12) */}
+      {can(session.staff, "export_data") && (
+        <section className="mt-8 rounded-xl border border-border p-4">
+          <h2 className="mb-2 font-semibold">{t("export.title")}</h2>
+          <ExportData />
+        </section>
       )}
 
       <Button variant="ghost" onClick={() => void logout()} className="mt-8">

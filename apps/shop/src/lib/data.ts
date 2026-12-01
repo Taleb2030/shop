@@ -8,6 +8,8 @@ export interface Model {
   brand: string;
   name: string;
   storage: string;
+  /** المخفي لا يظهر في قائمة الإدخال الجديد، ويبقى اسمه على الهواتف الموجودة (11.12). */
+  is_active: boolean;
 }
 
 export interface Phone {
@@ -79,7 +81,7 @@ export function modelLabel(m: Pick<Model, "brand" | "name" | "storage">): string
 
 export async function loadModels(): Promise<Model[]> {
   return check(
-    await supabase().from("models").select("id, shop_id, brand, name, storage").eq("is_active", true).order("brand").order("name").order("storage"),
+    await supabase().from("models").select("id, shop_id, brand, name, storage, is_active").order("brand").order("name").order("storage"),
   );
 }
 
@@ -270,10 +272,35 @@ export interface StaffMember {
   display_name: string;
   role: "owner" | "employee";
   is_active: boolean;
+  can_see_cost: boolean;
+  can_buy_used: boolean;
+  must_change_password: boolean;
+  last_login_at: string | null;
 }
 
 export async function loadStaff(): Promise<StaffMember[]> {
-  return check(await supabase().from("staff").select("id, display_name, role, is_active").order("display_name"));
+  return check(
+    await supabase()
+      .from("staff")
+      .select("id, display_name, role, is_active, can_see_cost, can_buy_used, must_change_password, last_login_at")
+      .order("display_name"),
+  );
+}
+
+export interface ShopSettings {
+  debt_overdue_days: number;
+  count_phones: boolean;
+  count_skip_categories: string[];
+}
+
+export async function loadShopSettings(): Promise<ShopSettings> {
+  return check(await supabase().from("shops").select("debt_overdue_days, count_phones, count_skip_categories").single());
+}
+
+/** فئات الإكسسوارات في المحل (لنطاق الجرد). */
+export async function loadAccessoryCategories(): Promise<string[]> {
+  const list = check(await supabase().from("accessories").select("category"));
+  return [...new Set((list as { category: string }[]).map((a) => a.category))].sort((a, b) => a.localeCompare(b));
 }
 
 export interface Balance {

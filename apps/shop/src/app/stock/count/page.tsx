@@ -73,7 +73,6 @@ export default function StockCountPage() {
   const [busy, setBusy] = useState(false);
   const [clientId] = useState(() => crypto.randomUUID());
   const [version, setVersion] = useState(0);
-  const [editScope, setEditScope] = useState(false);
 
   useEffect(() => {
     if (session && (!session.shop.started || !can(session.staff, "stock_count"))) router.replace("/");
@@ -289,17 +288,7 @@ export default function StockCountPage() {
       <AppHeader title={t("count.title")} back="/stock" />
       <p className="-mt-3 mb-4 text-sm text-muted">{t("count.hint")}</p>
 
-      {isOwner && (
-        <ScopeEditor
-          sheet={sheet}
-          open={editScope}
-          onToggle={() => setEditScope((v) => !v)}
-          onSaved={() => {
-            setEditScope(false);
-            setVersion((v) => v + 1);
-          }}
-        />
-      )}
+      <ScopeSummary sheet={sheet} canEdit={isOwner} />
 
       {error && (
         <div className="mb-3">
@@ -440,64 +429,20 @@ function Row({ label, value, danger }: { label: string; value: string; danger?: 
   );
 }
 
-// نطاق الجرد (المالك، 11.11): الهواتف نعم/لا، وكل صنف إكسسوارات نعم/لا. يُنقل إلى الإعدادات في المرحلة 9.
-function ScopeEditor({ sheet, open, onToggle, onSaved }: { sheet: CountSheet; open: boolean; onToggle: () => void; onSaved: () => void }) {
+// نطاق الجرد (11.11): ما يُجرد. يغيّره المالك من الإعدادات (المرحلة 9).
+function ScopeSummary({ sheet, canEdit }: { sheet: CountSheet; canEdit: boolean }) {
   const { t } = useI18n();
-  const [phones, setPhones] = useState(sheet.count_phones);
-  const [skip, setSkip] = useState<string[]>(sheet.skip_categories);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
   const included = [sheet.count_phones ? t("stock.tabs.phones") : null, ...sheet.categories.filter((c) => !sheet.skip_categories.includes(c))].filter(Boolean);
-
-  async function save() {
-    setBusy(true);
-    setError(null);
-    try {
-      const { error: rpcError } = await supabase().rpc("set_count_scope", { p_phones: phones, p_skip_categories: skip });
-      if (rpcError) return setError(errorMessage(rpcError, t));
-      onSaved();
-    } catch (err) {
-      setError(errorMessage(err, t));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <section className="mb-4 rounded-xl border border-border p-3 text-sm">
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0">
-          <span className="font-semibold">{t("count.scope")}: </span>
-          <span className="text-muted">{included.length ? included.join("، ") : t("count.scopeEmpty")}</span>
-        </span>
-        <button type="button" onClick={onToggle} className="shrink-0 rounded-lg border border-border px-3 py-1.5">
-          {open ? t("common.close") : t("common.edit")}
-        </button>
-      </div>
-      {open && (
-        <div className="mt-3 flex flex-col gap-2">
-          <p className="text-muted">{t("count.scopeHint")}</p>
-          <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} className="size-5" />
-            {t("stock.tabs.phones")}
-          </label>
-          {sheet.categories.map((c) => (
-            <label key={c} className="flex min-h-11 items-center gap-3">
-              <input
-                type="checkbox"
-                checked={!skip.includes(c)}
-                onChange={(e) => setSkip((s) => (e.target.checked ? s.filter((x) => x !== c) : [...s, c]))}
-                className="size-5"
-              />
-              {c}
-            </label>
-          ))}
-          {error && <Alert>{error}</Alert>}
-          <Button onClick={() => void save()} disabled={busy}>
-            {busy ? t("common.saving") : t("common.save")}
-          </Button>
-        </div>
+    <section className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
+      <span className="min-w-0">
+        <span className="font-semibold">{t("count.scope")}: </span>
+        <span className="text-muted">{included.length ? included.join("، ") : t("count.scopeEmpty")}</span>
+      </span>
+      {canEdit && (
+        <Link href="/settings/general" className="shrink-0 rounded-lg border border-border px-3 py-1.5">
+          {t("common.edit")}
+        </Link>
       )}
     </section>
   );

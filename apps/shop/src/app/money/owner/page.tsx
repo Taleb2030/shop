@@ -64,6 +64,10 @@ export default function OwnerMovesPage() {
   }
 
   const value = parseAmount(amount);
+  // طريقة مخفية بقي فيها رصيد: يحوّله المالك منها أو يسحبه حتى يصير صفراً (11.12).
+  const hiddenWithBalance = methods.filter(
+    (m) => !m.is_enabled && (m.kind === "cash" || m.kind === "app") && (balances?.[m.id]?.expected ?? 0) !== 0,
+  );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -123,7 +127,13 @@ export default function OwnerMovesPage() {
         </Field>
         {kind !== "deposit" && (
           <Field label={t("money.from")}>
-            <MoneyMethodSelect methods={methods} value={from} onChange={setFrom} label={t("money.from")} />
+            <MoneyMethodSelect
+              methods={methods}
+              value={from}
+              onChange={setFrom}
+              label={t("money.from")}
+              extra={hiddenWithBalance}
+            />
           </Field>
         )}
         {kind !== "withdrawal" && (

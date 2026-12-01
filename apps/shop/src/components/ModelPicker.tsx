@@ -33,13 +33,15 @@ export function ModelPicker({
   const [justAdded, setJustAdded] = useState(false);
 
   const selected = models.find((m) => m.id === value) ?? null;
-  const brands = useMemo(() => [...new Set(models.map((m) => m.brand))].sort(), [models]);
+  // الموديل المخفي من الإعدادات لا يظهر في الإدخال الجديد (11.12).
+  const active = useMemo(() => models.filter((m) => m.is_active), [models]);
+  const brands = useMemo(() => [...new Set(active.map((m) => m.brand))].sort(), [active]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? models.filter((m) => modelLabel(m).toLowerCase().includes(q)) : models;
+    const list = q ? active.filter((m) => modelLabel(m).toLowerCase().includes(q)) : active;
     return list.slice(0, 50);
-  }, [models, query]);
+  }, [active, query]);
 
   // ملاحظة: هذا الجزء ليس <form>، لأن ModelPicker يُستعمل داخل نماذج أخرى (إدخال الهواتف، تعديل هاتف،
   // شراء مستعمل)، والنموذج داخل نموذج غير صالح في HTML: Safari على الآيفون يرسل النموذج الخارجي بدله.
@@ -56,13 +58,17 @@ export function ModelPicker({
       const { data, error: insertError } = await supabase()
         .from("models")
         .insert(row)
-        .select("id, shop_id, brand, name, storage")
+        .select("id, shop_id, brand, name, storage, is_active")
         .single();
       if (insertError) {
         if ((insertError as { code?: string }).code === "23505") {
           const existing = models.find(
             (m) => m.brand === row.brand && m.name === row.name && m.storage === row.storage && m.shop_id === shopId,
           );
+          if (existing && !existing.is_active) {
+            setError(t("errors.model_hidden"));
+            return;
+          }
           if (existing) {
             onChange(existing.id);
             setAdding(false);
@@ -161,7 +167,7 @@ export function ModelPicker({
         className={inputClass}
       />
       {filtered.length === 0 ? (
-        <p className="text-sm text-muted">{models.length === 0 ? t("models.emptyList") : t("models.noMatch")}</p>
+        <p className="text-sm text-muted">{active.length === 0 ? t("models.emptyList") : t("models.noMatch")}</p>
       ) : (
         <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
           {filtered.map((m) => (
