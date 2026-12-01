@@ -1,0 +1,15 @@
+// نشر تطبيق المحل (apps/shop) على Cloudflare Workers كملفات ثابتة عبر HTTPS (القسم 1 و2.18 من المرجع).
+// لا كود خادم: الملفات الناتجة عن `npm run build -w shop` فقط. لوحة Mauri-Alpha لا تُنشر هنا.
+// المفاتيح (NEXT_PUBLIC_SUPABASE_URL وNEXT_PUBLIC_SUPABASE_ANON_KEY) في Cloudflare ← Settings ← Build variables.
+// الترويسات (الكاميرا، وملف wasm) في apps/shop/public/_headers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shop",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./apps/shop/out",
+    // /settings ← settings.html
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
