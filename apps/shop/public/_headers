@@ -1,0 +1,12 @@
+# ترويسات الموقع على Cloudflare Pages (نفس ما في netlify.toml).
+
+# ملف قارئ الباركود (wasm): نوع صحيح وتخزين طويل.
+/zxing/*
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+# الكاميرا مسموحة لهذا الموقع فقط.
+/*
+  Permissions-Policy: camera=(self)
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
