@@ -27,6 +27,7 @@ import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
 import { ExtraCostFields, extraCostError, saveExtraCost, type ExtraCost } from "@/components/ExtraCostFields";
 import { VoidSheet } from "@/components/VoidSheet";
+import { EditCostSheet, type CostTarget } from "@/components/EditCostSheet";
 
 // صفحة البضاعة (القسم 2.7): الهواتف مجمّعة حسب الموديل + الذاكرة، والإكسسوارات بالدفعات.
 // التكلفة تظهر فقط لمن يحق له (تأتي null من قاعدة البيانات لغيره).
@@ -59,7 +60,8 @@ type Editing =
   | { kind: "accessory"; accessory: Accessory }
   | { kind: "batch"; batch: Batch; accessory: Accessory }
   | { kind: "addCost"; phone: Phone }
-  | { kind: "voidCost"; cost: PhoneCost };
+  | { kind: "voidCost"; cost: PhoneCost }
+  | { kind: "editCost"; target: CostTarget };
 
 export default function StockPage() {
   const { t, locale } = useI18n();
@@ -143,6 +145,8 @@ export default function StockPage() {
   const canPrice = can(staff, "set_suggested_price");
   const canEdit = setup && can(staff, "edit_setup_product");
   const canReceive = can(staff, "receive_stock");
+  // تعديل التكلفة بعد البدء (القسم 2.14). في وضع الإعداد يُعدَّل المنتج كاملاً.
+  const canEditCost = !setup && can(staff, "edit_cost");
 
   function priceRange(min: number | null, max: number | null) {
     if (min == null || max == null) return t("stock.noPrice");
@@ -152,7 +156,16 @@ export default function StockPage() {
 
   return (
     <Screen>
-      <AppHeader title={t("home.stock")} />
+      <AppHeader
+        title={t("home.stock")}
+        action={
+          !setup && can(staff, "stock_count") ? (
+            <Link href="/stock/count" className="flex min-h-11 items-center rounded-xl border border-border px-3 text-sm font-semibold">
+              {t("count.title")}
+            </Link>
+          ) : undefined
+        }
+      />
       {loadError && <Alert>{loadError}</Alert>}
 
       <div role="tablist" className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-border p-1">
@@ -227,8 +240,29 @@ export default function StockPage() {
                               )}
                             </p>
                           ))}
-                      {(canPrice || canEdit || canReceive) && (
+                      {(canPrice || canEdit || canReceive || canEditCost) && (
                         <div className="mt-2 flex flex-wrap gap-2">
+                          {canEditCost && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditing({
+                                  kind: "editCost",
+                                  target: {
+                                    kind: "phone",
+                                    id: p.id,
+                                    title: g.label,
+                                    subtitle: p.imei,
+                                    cost: p.cost,
+                                    extraCosts: data.costs.filter((c) => c.phone_id === p.id).reduce((s, c) => s + c.amount, 0),
+                                  },
+                                })
+                              }
+                              className="rounded-lg border border-border px-3 py-1.5"
+                            >
+                              {p.cost == null ? t("costs.complete") : t("costs.edit")}
+                            </button>
+                          )}
                           {canReceive && (
                             <button type="button" onClick={() => setEditing({ kind: "addCost", phone: p })} className="rounded-lg border border-border px-3 py-1.5">
                               {t("extraCost.add")}
@@ -292,6 +326,20 @@ export default function StockPage() {
                         {" · "}
                         {formatDate(b.received_at, locale)} · {t(`stock.sources.${b.source}`)}
                       </span>
+                      {canEditCost && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              kind: "editCost",
+                              target: { kind: "batch", id: b.id, title: a.name, subtitle: formatDate(b.received_at, locale), cost: b.unit_cost },
+                            })
+                          }
+                          className="shrink-0 rounded-lg border border-border px-2 py-1 text-foreground"
+                        >
+                          {b.unit_cost == null ? t("costs.complete") : t("costs.edit")}
+                        </button>
+                      )}
                       {canEdit && (
                         <button type="button" onClick={() => setEditing({ kind: "batch", batch: b, accessory: a })} className="rounded-lg border border-border px-2 py-1 text-foreground">
                           {t("common.edit")}
@@ -326,6 +374,7 @@ export default function StockPage() {
           onDone={reload}
         />
       )}
+      {editing?.kind === "editCost" && <EditCostSheet target={editing.target} onClose={() => setEditing(null)} onSaved={reload} />}
       {editing?.kind === "phonePrice" && (
         <PhonePriceSheet phone={editing.phone} onClose={() => setEditing(null)} onSaved={reload} />
       )}

@@ -14,6 +14,11 @@
   --info-bg: #eff6ff;
   --warning: #a16207;
   --warning-bg: #fefce8;
+  /* الرسم البياني: ربح (أزرق) وخسارة (أحمر)، مُتحقق منهما للعمى اللوني والتباين */
+  --chart-pos: #257de0;
+  --chart-neg: #ec4647;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
 }
 
 @theme inline {
@@ -30,6 +35,10 @@
   --color-info-bg: var(--info-bg);
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
+  --color-chart-pos: var(--chart-pos);
+  --color-chart-neg: var(--chart-neg);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
   --font-sans: var(--font-app), system-ui, sans-serif;
 }
 
@@ -48,6 +57,10 @@
     --info-bg: #0f1d33;
     --warning: #facc15;
     --warning-bg: #2a2410;
+    --chart-pos: #338ced;
+    --chart-neg: #eb6263;
+    --chart-grid: #303030;
+    --chart-axis: #474747;
   }
 }
 

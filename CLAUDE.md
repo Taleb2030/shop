@@ -39,6 +39,7 @@
 - **القائمة العامة للموديلات:** هواتف آبل (iPhone 7 → 2026) في `20261127000018_apple_models.sql` / `supabase/sql-editor/models-apple.sql` (مستقل، يُلصق في أي وقت). الاختبارات تبدأ بقائمة عامة فارغة (`createDb({ keepSeedModels })`).
 - **التكلفة الإلزامية والتكاليف الإضافية (القسم 11.9): مطبّقة على Supabase ومرفوعة.** `20261127000019_cost_enums.sql` (يُلصق أولاً) و`20261127000020_cost_required.sql`. `can(receive_stock)` للبائع = `can_see_cost` (في SQL وTS).
 - **المرحلة 7 (المال): مطبّقة على Supabase ومرفوعة (2026-11-27)؛ لم يجرّبها صاحب المشروع بعد.** الملف `20261127000021` (يستبدل `void_transaction`). شاشات: `/money` وما تحتها (expense، service، loan، owner، supplier، reconcile، log).
+- **المرحلة 8 (الجرد، والأرباح، والسجلات، وتعديل التكلفة): مطبّقة على Supabase ومرفوعة (2026-12-01)؛ لم يجرّبها صاحب المشروع بعد.** الملف `20261201000022` ← `supabase/sql-editor/phase-8-counts-profits.sql`. شاشات: `/stock/count`، `/profits`، `/profits/costs`، `/records`. إجراء جديد `mark_found` (في SQL وTS). ألوان الرسم في `globals.css` (`--chart-pos/neg`).
 - **قيم enum جديدة:** ضعها في ملف migration منفصل وملف SQL Editor منفصل (لا تُستعمل في نفس الـ transaction التي أضافتها).
 - **المرحلة 5 (البيع): مطبّقة على Supabase** (الـ SQL موجود). لم يؤكد صاحب المشروع تجربة البيع والوصل بعد.
   الملف `20261127000015`. شاشات: `/sales/new`، `/sales/receipt?id=`، `/sales`، `/stock/buy-used`. الوصل: `html-to-image` + `pdf-lib`.

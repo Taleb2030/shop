@@ -11,7 +11,8 @@ import { formatMoney, formatNumber } from "@/lib/format";
 import { loadBatches, loadOpeningDebts, loadPhonesInStock } from "@/lib/data";
 import type { SessionInfo } from "@/lib/session";
 import { useSession } from "@/lib/useSession";
-import { loadBalances, loadTodaySummary, type Balance, type TodaySummary } from "@/lib/data";
+import { loadBalances, loadProfitReport, loadTodaySummary, type Balance, type ProfitReport, type TodaySummary } from "@/lib/data";
+import { todayIso } from "@/lib/format";
 import { labelOf } from "@/i18n/labels";
 
 interface Counts {
@@ -112,6 +113,9 @@ export default function Home() {
         />
         )}
         <Tile href="/stock" title={t("home.stock")} />
+        {started && can(staff, "stock_count") && <Tile href="/stock/count" title={t("count.title")} />}
+        {started && can(staff, "view_reports") && <Tile href="/profits" title={t("profits.title")} />}
+        {can(staff, "view_audit_lists") && started && <Tile href="/records" title={t("records.title")} />}
         {(canOpeningDebt || !started) && (
           <Tile
             href="/debts/opening"
@@ -126,8 +130,6 @@ export default function Home() {
         {!started && can(staff, "start_shop") && <Tile href="/start" title={t("home.startWorking")} subtitle={t("home.startHint")} primary />}
       </div>
 
-      {started && <p className="mt-6 text-sm text-muted">{t("home.comingSoon")}</p>}
-
       <Button variant="ghost" onClick={() => void logout()} className="mt-8">
         {t("common.signOut")}
       </Button>
@@ -135,19 +137,22 @@ export default function Home() {
   );
 }
 
-// ملخص اليوم والأرصدة للمالك (الشاشة 4). الأرباح في المرحلة 8.
+// ملخص اليوم والأرصدة والأرباح للمالك (الشاشة 4)، وتنبيه «لديك N منتجات بلا تكلفة» (القسم 2.14).
 function OwnerToday() {
   const { t } = useI18n();
   const [summary, setSummary] = useState<TodaySummary | null>(null);
   const [balances, setBalances] = useState<Balance[] | null>(null);
+  const [profit, setProfit] = useState<ProfitReport | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([loadTodaySummary(), loadBalances()])
-      .then(([s, b]) => {
+    const today = todayIso();
+    Promise.all([loadTodaySummary(), loadBalances(), loadProfitReport(today, today)])
+      .then(([s, b, p]) => {
         if (cancelled) return;
         setSummary(s);
         setBalances(b.filter((x) => x.is_enabled || x.expected !== 0));
+        setProfit(p);
       })
       .catch(() => {});
     return () => {
@@ -165,6 +170,12 @@ function OwnerToday() {
   );
 
   return (
+    <>
+    {profit && profit.missing_cost_count > 0 && (
+      <Link href="/profits/costs" className="rounded-xl border border-warning bg-warning-bg px-4 py-3 text-sm text-warning">
+        ⚠ {t("profits.missingCost", { count: profit.missing_cost_count })}
+      </Link>
+    )}
     <section className="rounded-2xl border border-border p-4 text-sm">
       <h2 className="mb-2 text-base font-semibold">{t("today.title")}</h2>
       {row(t("today.sales", { count: summary.sales_count }), formatMoney(summary.sales_total, t))}
@@ -172,6 +183,16 @@ function OwnerToday() {
       {row(t("today.services"), formatMoney(summary.services_total, t))}
       {row(t("today.expenses"), formatMoney(summary.expenses_total, t))}
       {summary.debt_payments_total > 0 && row(t("today.debtPayments"), formatMoney(summary.debt_payments_total, t))}
+      {profit && (
+        <>
+          <div className="my-2 border-t border-border" />
+          {row(t("profits.gross"), formatMoney(profit.totals.gross, t))}
+          <div className="flex items-center justify-between py-1">
+            <span className="text-muted">{t("profits.net")}</span>
+            <span className={`font-semibold ${profit.totals.net < 0 ? "text-danger" : ""}`}>{formatMoney(profit.totals.net, t)}</span>
+          </div>
+        </>
+      )}
       <div className="my-2 border-t border-border" />
       <div className="flex items-center justify-between py-1 text-base">
         <span className="font-semibold">{t("money.balances")}</span>
@@ -184,5 +205,6 @@ function OwnerToday() {
         </div>
       ))}
     </section>
+    </>
   );
 }

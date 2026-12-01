@@ -46,6 +46,7 @@ export const OWNER_ACTIONS = [
   'start_shop',
   'export_data',
   'view_audit_lists',
+  'mark_found', // هاتف «مفقود» في الجرد وُجد: يعود إلى المخزون وتُلغى خسارته (القسم 11.11)
 ] as const;
 
 /** بنفس ترتيب app.all_actions() في SQL. */

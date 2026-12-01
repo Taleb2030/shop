@@ -23,6 +23,7 @@ const PHASES = [
   { file: 'cost-a-enums.sql', from: '20261127000019', to: '20261127000019' },
   { file: 'cost-b-required-and-extra.sql', from: '20261127000020', to: '20261127000020' },
   { file: 'phase-7-money.sql', from: '20261127000021', to: '20261127000021' },
+  { file: 'phase-8-counts-profits.sql', from: '20261201000022', to: '20261201000022' },
 ];
 
 for (const p of PHASES) {
@@ -41,7 +42,7 @@ test('SQL Editor files run in order on an empty database', async () => {
   const [{ n }] = (await db.query(
     `select count(*)::int as n from pg_tables where schemaname = 'public' and rowsecurity`,
   )).rows;
-  assert.equal(n, 25);
+  assert.equal(n, 27);
   const [{ f }] = (await db.query(`select to_regprocedure('public.admin_shops()') is not null as f`)).rows;
   assert.equal(f, true);
 });

@@ -21,7 +21,7 @@ export interface Phone {
   source: "supplier" | "customer_purchase" | "trade_in" | "opening" | "capital";
   cost: number | null;
   suggested_price: number | null;
-  status: "in_stock" | "sold" | "lost";
+  status: "in_stock" | "sold" | "lost" | "returned_to_customer" | "voided";
   received_at: string;
 }
 
@@ -351,4 +351,83 @@ export async function loadStaffLoans(): Promise<StaffLoans[]> {
 /** سلفة بائع مفتوحة (للمالك، أو البائع لنفسه). null = غير مسموح برؤيتها. */
 export async function loadStaffLoanBalance(staffId: string): Promise<number | null> {
   return check(await supabase().rpc("staff_loan_balance", { p_staff_id: staffId })) as number | null;
+}
+
+// ------------------------------------------------------------------
+// المرحلة 8: الجرد، والأرباح، وتعديل التكلفة، والسجلات
+// ------------------------------------------------------------------
+
+export interface CountSheet {
+  count_phones: boolean;
+  skip_categories: string[];
+  categories: string[];
+  phones: { id: string; imei: string; imei2: string | null; color: string | null; condition: "new" | "used"; label: string }[];
+  accessories: { id: string; name: string; category: string; expected: number }[];
+}
+
+/** ورقة الجرد: النطاق، والهواتف «في المخزون» والإكسسوارات بعددها المتوقع (القسم 2.15 و11.11). */
+export async function loadCountSheet(): Promise<CountSheet> {
+  return check(await supabase().rpc("stock_count_sheet")) as CountSheet;
+}
+
+export interface ProfitTotals {
+  revenue: number;
+  sales_profit: number;
+  returns_profit: number;
+  services_in: number;
+  services_cost: number;
+  gross: number;
+  expenses: number;
+  losses: number;
+  recon_short: number;
+  recon_surplus: number;
+  net: number;
+  no_cost_sales: number;
+  no_cost_items: number;
+  no_cost_losses: number;
+}
+
+export interface ProfitReport {
+  from: string;
+  to: string;
+  granularity: "day" | "month";
+  totals: ProfitTotals;
+  series: { period: string; gross: number; net: number }[];
+  expenses_by_category: { code: string | null; name: string | null; amount: number }[];
+  missing_cost_count: number;
+}
+
+/** الأرباح بين تاريخين (للمالك فقط، القسم 2.14). */
+export async function loadProfitReport(from: string, to: string): Promise<ProfitReport> {
+  return check(await supabase().rpc("profit_report", { p_from: from, p_to: to })) as ProfitReport;
+}
+
+export interface MissingCosts {
+  phones: { id: string; imei: string; status: string; color: string | null; received_at: string; label: string; extra_costs: number }[];
+  batches: { id: string; accessory_id: string; name: string; category: string; received_at: string; quantity_initial: number; quantity_remaining: number }[];
+}
+
+export async function loadMissingCosts(): Promise<MissingCosts> {
+  return check(await supabase().rpc("missing_costs")) as MissingCosts;
+}
+
+export type AuditKind = "returns" | "voids" | "cost_edits" | "counts";
+
+/** قوائم المالك: المرتجعات، والإلغاءات، وتعديلات التكلفة، والجرد (الشاشة 11). */
+export async function loadAuditList<T = Record<string, unknown>>(kind: AuditKind): Promise<T[]> {
+  return check(await supabase().rpc("audit_list", { p_kind: kind, p_limit: 200 })) as T[];
+}
+
+/** هواتف بأي حالة برقم IMEI (لتعديل تكلفة هاتف مباع). */
+export async function findPhonesByImei(imei: string): Promise<Phone[]> {
+  const digits = imei.replace(/\D/g, "");
+  if (digits.length < 4) return [];
+  return check(
+    await supabase()
+      .from("phones_v")
+      .select("id, model_id, imei, imei2, color, condition, condition_note, source, cost, suggested_price, status, received_at")
+      .or(`imei.like.*${digits}*,imei2.like.*${digits}*`)
+      .order("received_at", { ascending: false })
+      .limit(20),
+  );
 }
