@@ -96,3 +96,8 @@ body {
 body:has([data-bottom-nav]) main {
   padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* شريط الحفظ الثابت (StickyBar) يحل محل الشريط السفلي في صفحته */
+body:has([data-sticky-bar]) [data-bottom-nav] {
+  display: none;
+}

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { can } from "@phone-shops/core";
 import { AppHeader } from "@/components/AppHeader";
 import { Icon } from "@/components/Icon";
+import { StickyBar, StickyTotal } from "@/components/design";
 import { CustomerPicker, type CustomerChoice } from "@/components/CustomerPicker";
 import { ImeiScanner } from "@/components/ImeiScanner";
 import { EMPTY_OLD_PHONE, OldPhoneForm, oldPhoneError, type OldPhone } from "@/components/OldPhoneForm";
@@ -538,19 +539,13 @@ export default function NewSalePage() {
       </section>
 
       {/* المجموع وزر التأكيد ثابتان في الأسفل (تصميم سكولكا) */}
-      <div className="h-24" aria-hidden />
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-md items-center gap-3 px-4 pt-3">
-          <div className="min-w-0 flex-1">
-            <span className="block text-xs text-muted">{t("receipt.total")}</span>
-            <span className="block truncate text-xl font-bold tabular-nums">{formatMoney(total, t)}</span>
-          </div>
-          <Button onClick={() => void submit()} disabled={saving || lines.length === 0} className="flex items-center gap-2 px-5">
-            <Icon name="check" className="size-5" />
-            {saving ? t("common.saving") : t("sale.confirmShort")}
-          </Button>
-        </div>
-      </div>
+      <StickyBar>
+        <StickyTotal label={t("receipt.total")} value={formatMoney(total, t)} />
+        <Button onClick={() => void submit()} disabled={saving || lines.length === 0} className="flex items-center gap-2 px-5">
+          <Icon name="check" className="size-5" />
+          {saving ? t("common.saving") : t("sale.confirmShort")}
+        </Button>
+      </StickyBar>
 
       {/* ---------- النوافذ ---------- */}
       {picker === "phone" && (

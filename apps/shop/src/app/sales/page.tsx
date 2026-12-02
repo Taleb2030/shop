@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { EmptyState, IconBadge, Pill, SectionTitle } from "@/components/design";
+import { Icon } from "@/components/Icon";
 import { Alert, Loading, Screen } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { errorMessage } from "@/i18n/labels";
@@ -32,6 +34,11 @@ export default function RecentSalesPage() {
   const { session } = useSession("app");
   const [sales, setSales] = useState<SaleRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // «اليوم» و«أمس» تُحسب مرة عند فتح الصفحة
+  const [[today, yesterday]] = useState(() => {
+    const now = Date.now();
+    return [new Date(now).toISOString().slice(0, 10), new Date(now - 86_400_000).toISOString().slice(0, 10)] as const;
+  });
 
   useEffect(() => {
     if (!session) return;
@@ -55,35 +62,76 @@ export default function RecentSalesPage() {
     );
   }
 
-  const when = (v: string) => new Intl.DateTimeFormat(INTL[locale], { dateStyle: "short", timeStyle: "short" }).format(new Date(v));
+  const time = (v: string) => new Intl.DateTimeFormat(INTL[locale], { timeStyle: "short" }).format(new Date(v));
+  const dayKey = (v: string) => v.slice(0, 10);
+  const dayLabel = (d: string) =>
+    d === today
+      ? t("money.ranges.today")
+      : d === yesterday
+        ? t("money.ranges.yesterday")
+        : new Intl.DateTimeFormat(INTL[locale], { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const groups: { day: string; items: SaleRow[] }[] = [];
+  for (const sale of sales ?? []) {
+    const d = dayKey(sale.sold_at);
+    if (groups.at(-1)?.day !== d) groups.push({ day: d, items: [] });
+    groups.at(-1)!.items.push(sale);
+  }
+  const tone = (st: SaleRow["status"]) => (st === "voided" ? "danger" : st === "completed" ? "ok" : "warn");
 
   return (
     <Screen>
-      <AppHeader title={t("sales.title")} />
-      <Link href="/sales/new" className="mb-4 flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-on-primary">
-        {t("sale.newSale")}
-      </Link>
+      <AppHeader
+        title={t("sales.title")}
+        action={
+          <Link href="/sales/new" className="flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-semibold text-on-primary">
+            <Icon name="sale" className="size-5" />
+            {t("nav.sell")}
+          </Link>
+        }
+      />
       {error && <Alert>{error}</Alert>}
-      {sales && sales.length === 0 && <p className="text-muted">{t("sales.none")}</p>}
-      <ul className="flex flex-col gap-2">
-        {sales?.map((s) => (
-          <li key={s.id}>
-            <Link href={`/sales/receipt?id=${s.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 active:opacity-70">
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  {t("receipt.number", { no: receiptNumber(s.receipt_no) })}
-                  {s.status !== "completed" && <span className="ms-2 text-xs text-warning">{t(`receipt.status.${s.status}`)}</span>}
-                </p>
-                <p className="truncate text-sm text-muted">
-                  {when(s.sold_at)} · {s.staff_name}
-                  {(s.customer_name || s.customer_phone) && ` · ${s.customer_name ?? s.customer_phone}`}
-                </p>
-              </div>
-              <span className="shrink-0 font-semibold">{formatMoney(s.total, t)}</span>
+      {sales && sales.length === 0 && (
+        <EmptyState
+          icon="receipt"
+          title={t("sales.none")}
+          action={
+            <Link href="/sales/new" className="mt-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary">
+              {t("home.newSale")}
             </Link>
-          </li>
+          }
+        />
+      )}
+      <div className="flex flex-col gap-5">
+        {groups.map((g) => (
+          <section key={g.day} className="flex flex-col gap-2">
+            <SectionTitle>
+              {dayLabel(g.day)} · {formatMoney(g.items.filter((x) => x.status !== "voided").reduce((a, x) => a + x.total, 0), t)}
+            </SectionTitle>
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+              {g.items.map((sale) => (
+                <li key={sale.id}>
+                  <Link href={`/sales/receipt?id=${sale.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-surface-2">
+                    <IconBadge name="receipt" tone={sale.status === "voided" ? "muted" : "brand"} />
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-x-2 font-semibold">
+                        {t("receipt.number", { no: receiptNumber(sale.receipt_no) })}
+                        {sale.status !== "completed" && <Pill tone={tone(sale.status)}>{t(`receipt.status.${sale.status}`)}</Pill>}
+                      </p>
+                      <p className="truncate text-xs text-muted">
+                        {time(sale.sold_at)} · {sale.staff_name}
+                        {(sale.customer_name || sale.customer_phone) && ` · ${sale.customer_name ?? sale.customer_phone}`}
+                      </p>
+                    </div>
+                    <span className={`shrink-0 font-semibold tabular-nums ${sale.status === "voided" ? "text-muted line-through" : ""}`}>
+                      {formatMoney(sale.total, t)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </Screen>
   );
 }

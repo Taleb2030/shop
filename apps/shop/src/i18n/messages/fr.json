@@ -387,7 +387,8 @@
     "debtNote": "Note du crédit",
     "confirm": "Confirmer la vente · {amount}",
     "newSale": "Nouvelle vente",
-    "confirmShort": "Valider la vente"
+    "confirmShort": "Valider la vente",
+    "noWarranty": "Sans garantie"
   },
   "sales": {
     "title": "Dernières ventes",
@@ -467,7 +468,8 @@
     "tradeSold": "L’ancien téléphone a été vendu, sa valeur est remboursée en argent ({amount}).",
     "tradeBackShort": "Ancien téléphone rendu",
     "confirm": "Confirmer le retour",
-    "history": "Retours"
+    "history": "Retours",
+    "chooseItems": "Choisissez ce qui est retourné"
   },
   "extraCost": {
     "toggle": "Coût supplémentaire (facultatif) : taxe, réparation…",

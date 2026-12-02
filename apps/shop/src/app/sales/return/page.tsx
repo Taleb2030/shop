@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
+import { Card, KV, Pill, SectionTitle, StickyBar, StickyTotal } from "@/components/design";
+import { Icon } from "@/components/Icon";
 import { MethodPicker } from "@/components/MethodPicker";
 import { Alert, Button, Field, Loading, Screen, inputClass } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -109,12 +111,22 @@ function ReturnView() {
       </p>
       {fullOnly && <Alert tone="info">{t("return.fullOnly")}</Alert>}
 
-      <ul className="mt-3 flex flex-col gap-2">
+      <div className="mt-3">
+        <SectionTitle>{t("return.chooseItems")}</SectionTitle>
+      </div>
+      <ul className="mt-2 flex flex-col gap-2">
         {details.items.map((i) => {
           const left = i.quantity - i.returned_qty;
           const inWarranty = i.warranty_until ? i.warranty_until >= today : null;
           return (
-            <li key={i.id} className={`rounded-xl border border-border px-4 py-3 ${left === 0 ? "opacity-50" : ""}`}>
+            <li
+              key={i.id}
+              onClick={() => {
+                // الهاتف: لمسة على البطاقة كلها تختاره أو تلغيه
+                if (i.kind === "phone" && left > 0 && !fullOnly) setQty((q) => ({ ...q, [i.id]: (q[i.id] ?? 0) > 0 ? 0 : 1 }));
+              }}
+              className={`${i.kind === "phone" && left > 0 && !fullOnly ? "cursor-pointer " : ""}rounded-2xl border bg-surface px-4 py-3 ${(qty[i.id] ?? 0) > 0 ? "border-primary ring-2 ring-primary/15" : "border-border"} ${left === 0 ? "opacity-50" : ""}`}
+            >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold" dir="auto">{i.label}</p>
@@ -125,10 +137,12 @@ function ReturnView() {
                     {i.returned_qty > 0 && ` · ${t("return.alreadyReturned", { count: i.returned_qty })}`}
                   </p>
                   {inWarranty != null && (
-                    <p className={`text-sm font-semibold ${inWarranty ? "text-primary" : "text-danger"}`}>
-                      {inWarranty
-                        ? t("return.inWarranty", { date: formatDate(i.warranty_until, locale) })
-                        : t("return.warrantyEnded", { date: formatDate(i.warranty_until, locale) })}
+                    <p className="mt-1">
+                      <Pill tone={inWarranty ? "ok" : "danger"}>
+                        {inWarranty
+                          ? t("return.inWarranty", { date: formatDate(i.warranty_until, locale) })
+                          : t("return.warrantyEnded", { date: formatDate(i.warranty_until, locale) })}
+                      </Pill>
                     </p>
                   )}
                 </div>
@@ -137,6 +151,7 @@ function ReturnView() {
                     <input
                       type="checkbox"
                       checked={(qty[i.id] ?? 0) > 0}
+                      onClick={(e) => e.stopPropagation()}
                       onChange={(e) => setQty((q) => ({ ...q, [i.id]: e.target.checked ? 1 : 0 }))}
                       aria-label={t("return.select")}
                       className="size-6 shrink-0"
@@ -152,7 +167,7 @@ function ReturnView() {
                         setQty((q) => ({ ...q, [i.id]: n }));
                       }}
                       aria-label={t("accessories.quantity")}
-                      className="min-h-11 w-20 shrink-0 rounded-xl border border-border bg-background px-3"
+                      className="min-h-11 w-20 shrink-0 rounded-xl border border-border bg-surface px-3"
                     />
                   )
                 )}
@@ -163,29 +178,18 @@ function ReturnView() {
       </ul>
 
       {value > 0 && (
-        <div className="mt-5 flex flex-col gap-2 rounded-xl bg-surface p-4">
-          <div className="flex justify-between">
-            <span>{t("return.value")}</span>
-            <span className="font-semibold">{formatMoney(value, t)}</span>
-          </div>
-          {debtCancel > 0 && (
-            <div className="flex justify-between">
-              <span>{t("return.debtCancelled")}</span>
-              <span className="font-semibold">{formatMoney(debtCancel, t)}</span>
-            </div>
-          )}
+        <Card className="mt-5">
+          <KV label={t("return.value")} value={formatMoney(value, t)} />
+          {debtCancel > 0 && <KV label={t("return.debtCancelled")} value={`− ${formatMoney(debtCancel, t)}`} />}
           {fullOnly && details.trade_in && (
-            <p className="font-semibold">
+            <p className="py-1.5 text-sm font-semibold">
               {tradeBack
                 ? t("return.tradeBack", { imei: details.trade_in.imei, label: details.trade_in.label })
                 : t("return.tradeSold", { amount: formatMoney(details.trade_in.value, t) })}
             </p>
           )}
-          <div className="flex justify-between text-lg font-bold">
-            <span>{t("return.refund")}</span>
-            <span>{formatMoney(Math.max(refund, 0), t)}</span>
-          </div>
-        </div>
+          <KV label={t("return.refund")} value={formatMoney(Math.max(refund, 0), t)} strong />
+        </Card>
       )}
 
       {refund > 0 && (
@@ -211,9 +215,13 @@ function ReturnView() {
           <Alert>{error}</Alert>
         </div>
       )}
-      <Button onClick={() => void submit()} disabled={busy || value === 0} className="mt-5 w-full">
-        {busy ? t("common.saving") : t("return.confirm")}
-      </Button>
+      <StickyBar>
+        <StickyTotal label={t("return.refund")} value={formatMoney(Math.max(refund, 0), t)} />
+        <Button onClick={() => void submit()} disabled={busy || value === 0} className="flex items-center gap-2 px-5">
+          <Icon name="check" className="size-5" />
+          {busy ? t("common.saving") : t("return.confirm")}
+        </Button>
+      </StickyBar>
     </Screen>
   );
 }

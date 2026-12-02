@@ -17,7 +17,8 @@ export interface ChartPoint {
 
 const W = 340;
 const H = 170;
-const PAD = { top: 18, bottom: 22, left: 4, right: 4 };
+// يسار: عمود للقيم (أعلى، وصفر، وأدنى) فلا تتراكب مع الأعمدة ولا مع التواريخ
+const PAD = { top: 12, bottom: 24, left: 38, right: 4 };
 const MAX_BAR = 24;
 const RADIUS = 4;
 
@@ -30,7 +31,8 @@ function periodLabel(period: string, monthly: boolean, locale: Locale, long = fa
     : long
       ? { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" }
       : { day: "numeric", month: "numeric", timeZone: "UTC" };
-  return new Intl.DateTimeFormat(INTL[locale], opts).format(d);
+  // علامات الاتجاه الخفية في التاريخ العربي تقلب «26/11» إلى «2611/» داخل الرسم (اتجاهه LTR)
+  return new Intl.DateTimeFormat(INTL[locale], opts).format(d).replace(/[‎‏؜]/g, "");
 }
 
 function compact(n: number) {
@@ -94,10 +96,13 @@ export function ProfitChart({ points, monthly }: { points: ChartPoint[]; monthly
           {max > 0 && <line x1={PAD.left} x2={W - PAD.right} y1={y(max)} y2={y(max)} className="stroke-chart-grid" strokeWidth={1} />}
           {min < 0 && <line x1={PAD.left} x2={W - PAD.right} y1={y(min)} y2={y(min)} className="stroke-chart-grid" strokeWidth={1} />}
           {max > 0 && (
-            <text x={PAD.left} y={y(max) - 4} className="fill-muted text-[10px]">{compact(max)}</text>
+            <text x={PAD.left - 6} y={y(max) + 3.5} textAnchor="end" className="fill-muted text-[10px]">{compact(max)}</text>
+          )}
+          {Math.abs(y0 - y(max)) >= 12 && Math.abs(y0 - y(min)) >= 12 && (
+            <text x={PAD.left - 6} y={y0 + 3.5} textAnchor="end" className="fill-muted text-[10px]">0</text>
           )}
           {min < 0 && (
-            <text x={PAD.left} y={y(min) + 12} className="fill-muted text-[10px]">{compact(min)}</text>
+            <text x={PAD.left - 6} y={y(min) + 3.5} textAnchor="end" className="fill-muted text-[10px]">{compact(min)}</text>
           )}
 
           {points.map((p, i) => {

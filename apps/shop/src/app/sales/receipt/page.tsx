@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
+import { Card, Pill, SectionTitle } from "@/components/design";
+import { Icon } from "@/components/Icon";
 import { CustomerPicker, type CustomerChoice } from "@/components/CustomerPicker";
 import { Receipt } from "@/components/Receipt";
 import { Sheet } from "@/components/Sheet";
@@ -93,31 +95,48 @@ function ReceiptView() {
       {error && <Alert>{error}</Alert>}
       {data && (
         <>
-          <div className="mx-auto overflow-hidden rounded-xl border border-border shadow-sm">
+          {data.sale.status !== "completed" && (
+            <div className="mb-3">
+              <Pill tone={data.sale.status === "voided" ? "danger" : "warn"}>{t(`receipt.status.${data.sale.status}`)}</Pill>
+            </div>
+          )}
+          <div className="mx-auto overflow-hidden rounded-2xl border border-border shadow-sm">
             <Receipt ref={receiptRef} data={data} />
           </div>
 
-          <div className="mt-6 flex flex-col gap-3">
+          <div className="mt-5 flex flex-col gap-2.5">
             {file && canShareFile(file) && (
               <Button
                 onClick={() => {
                   shareFile(file, title).catch(() => downloadFile(file));
                 }}
+                className="flex items-center justify-center gap-2"
               >
+                <Icon name="upload" className="size-5" />
                 {t("receipt.share")}
               </Button>
             )}
-            <Button variant={file && canShareFile(file) ? "secondary" : "primary"} disabled={!file} onClick={() => file && downloadFile(file)}>
-              {file ? t("receipt.savePdf") : t("receipt.preparing")}
-            </Button>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button
+                variant={file && canShareFile(file) ? "secondary" : "primary"}
+                disabled={!file}
+                onClick={() => file && downloadFile(file)}
+                className="col-span-1 flex items-center justify-center gap-2 text-sm"
+              >
+                <Icon name="receipt" className="size-5" />
+                {file ? t("receipt.savePdf") : t("receipt.preparing")}
+              </Button>
+              <Link href="/sales/new" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-surface text-sm">
+                <Icon name="sale" className="size-5 text-accent" />
+                {t("sale.newSale")}
+              </Link>
+            </div>
             {!data.customer && data.sale.status !== "voided" && (
-              <Button variant="secondary" onClick={() => setSavingCustomer(true)}>
+              <Button variant="secondary" onClick={() => setSavingCustomer(true)} className="flex items-center justify-center gap-2 text-sm">
+                <Icon name="users" className="size-5 text-accent" />
                 {t("receipt.saveCustomer")}
               </Button>
             )}
-            <Link href="/sales/new" className="flex min-h-12 items-center justify-center rounded-xl border border-border">
-              {t("sale.newSale")}
-            </Link>
           </div>
 
           {details && (
@@ -183,22 +202,26 @@ function SaleActions({
   const canVoidSale = !voided && can(staff, "void", { createdBy: sale.staff_id, createdAt: sale.sold_at });
 
   return (
-    <section className="mt-8 flex flex-col gap-3">
+    <section className="mt-6 flex flex-col gap-3">
       {voided && <Alert>{t("void.voidedBecause", { reason: sale.void_reason ?? "" })}</Alert>}
       {canReturn && (
-        <Link href={`/sales/return?id=${sale.id}`} className="flex min-h-12 items-center justify-center rounded-xl border border-border font-semibold">
+        <Link href={`/sales/return?id=${sale.id}`} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-surface font-semibold">
+          <Icon name="used" className="size-5 text-accent" />
           {t("return.title")}
         </Link>
       )}
       {details.returns.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="font-semibold">{t("return.history")}</h2>
+          <SectionTitle>{t("return.history")}</SectionTitle>
           {details.returns.map((r) => {
             const canVoid = !r.voided_at && can(staff, "void", { createdBy: r.staff_id, createdAt: r.created_at });
             return (
-              <div key={r.id} className={`rounded-xl border border-border px-4 py-3 text-sm ${r.voided_at ? "opacity-60" : ""}`}>
-                <p className="font-semibold">
-                  {formatDate(r.created_at, locale)} · {r.staff_name}
+              <Card key={r.id} className={`text-sm ${r.voided_at ? "opacity-60" : ""}`}>
+                <p className="flex items-center justify-between gap-2 font-semibold">
+                  <span>
+                    {formatDate(r.created_at, locale)} · {r.staff_name}
+                  </span>
+                  {r.voided_at && <Pill tone="danger">{t("receipt.status.voided")}</Pill>}
                 </p>
                 <p className="text-muted">
                   {t("return.value")}: {formatMoney(r.return_value, t)}
@@ -212,7 +235,7 @@ function SaleActions({
                     {t("void.action")}
                   </button>
                 )}
-              </div>
+              </Card>
             );
           })}
         </div>

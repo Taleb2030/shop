@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { can } from "@phone-shops/core";
 import { AppHeader } from "@/components/AppHeader";
+import { MenuRow, MenuSection } from "@/components/AppMenu";
+import { Icon } from "@/components/Icon";
 import { ProfitChart } from "@/components/ProfitChart";
 import { Alert, Loading, Screen, inputClass } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -81,9 +83,13 @@ export default function ProfitsPage() {
 
   const tot = report?.totals;
   const line = (label: string, value: number, opts: { minus?: boolean; strong?: boolean } = {}) => (
-    <div className={`flex items-center justify-between py-1 ${opts.strong ? "border-t border-border pt-2 text-base font-semibold" : ""}`}>
+    <div
+      className={`flex items-center justify-between ${
+        opts.strong ? "-mx-2 my-1 rounded-xl bg-surface-2 px-2 py-2 text-base font-semibold" : "py-1.5"
+      }`}
+    >
       <span className={opts.strong ? "" : "text-muted"}>{label}</span>
-      <span className={value < 0 ? "text-danger" : ""}>
+      <span className={`tabular-nums ${value < 0 ? "text-danger" : ""}`}>
         {opts.minus && value > 0 ? "− " : ""}
         {formatMoney(value, t)}
       </span>
@@ -94,7 +100,8 @@ export default function ProfitsPage() {
     <Screen>
       <AppHeader title={t("profits.title")} />
 
-      <div role="tablist" className="mb-3 flex flex-wrap gap-2">
+      {/* الفترات في سطر واحد يُمرَّر أفقياً */}
+      <div role="tablist" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {(["today", "7d", "30d", "month", "custom"] as const).map((p) => (
           <button
             key={p}
@@ -102,7 +109,7 @@ export default function ProfitsPage() {
             role="tab"
             aria-selected={preset === p}
             onClick={() => setPreset(p)}
-            className="min-h-10 rounded-full border border-border px-4 text-sm aria-selected:border-foreground aria-selected:bg-foreground aria-selected:text-background"
+            className="min-h-10 shrink-0 rounded-full border border-border bg-surface px-4 text-sm aria-selected:border-primary aria-selected:bg-primary aria-selected:font-semibold aria-selected:text-on-primary"
           >
             {t(`profits.presets.${p}`)}
           </button>
@@ -120,31 +127,35 @@ export default function ProfitsPage() {
         !error && <Loading label={t("common.loading")} />
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-surface px-4 py-3">
-              <p className="text-sm text-muted">{t("profits.gross")}</p>
-              <p className={`text-xl font-bold ${tot.gross < 0 ? "text-danger" : ""}`}>{formatMoney(tot.gross, t)}</p>
-            </div>
-            <div className="rounded-xl bg-surface px-4 py-3">
-              <p className="text-sm text-muted">{t("profits.net")}</p>
-              <p className={`text-xl font-bold ${tot.net < 0 ? "text-danger" : ""}`}>{formatMoney(tot.net, t)}</p>
-            </div>
-          </div>
+          {/* الصافي أولاً، كما في الرئيسية */}
+          <section className="relative flex flex-col gap-2 overflow-hidden rounded-3xl bg-[radial-gradient(120%_140%_at_85%_0%,var(--primary-2)_0%,var(--primary)_55%,#073d1b_100%)] p-4 text-on-primary">
+            <span aria-hidden className="pointer-events-none absolute -bottom-16 -start-10 h-28 w-52 rounded-[50%] border-[6px] border-gold-bright opacity-35" />
+            <span className="text-sm opacity-85">{t("profits.net")} · {t(`profits.presets.${preset}`)}</span>
+            <span className={`text-4xl font-bold tabular-nums ${tot.net < 0 ? "text-[#ffd2cc]" : ""}`}>{formatMoney(tot.net, t)}</span>
+            <span className="relative flex flex-wrap gap-1.5 text-xs tabular-nums">
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5">{t("profits.gross")} {formatNumber(tot.gross)}</span>
+              <span className="rounded-full bg-gold-bright px-2.5 py-0.5 font-semibold text-on-gold">
+                {t("profits.expenses")} {formatNumber(tot.expenses)}
+              </span>
+            </span>
+          </section>
 
           {report.missing_cost_count > 0 && (
-            <Link href="/profits/costs" className="rounded-xl border border-warning bg-warning-bg px-4 py-3 text-sm text-warning">
-              ⚠ {t("profits.missingCost", { count: report.missing_cost_count })}
+            <Link href="/profits/costs" className="flex items-center gap-2 rounded-2xl border border-warning bg-warning-bg px-4 py-3 text-sm text-warning">
+              <span aria-hidden>⚠</span>
+              <span className="flex-1">{t("profits.missingCost", { count: report.missing_cost_count })}</span>
+              <Icon name="chevron" className="size-4 ltr:rotate-180" />
             </Link>
           )}
 
           {report.series.length > 1 && (
-            <section className="rounded-xl border border-border p-4">
+            <section className="rounded-2xl border border-border bg-surface p-4">
               <h2 className="mb-1 font-semibold">{t("profits.chartTitle")}</h2>
               <ProfitChart points={report.series} monthly={report.granularity === "month"} />
             </section>
           )}
 
-          <section className="rounded-xl border border-border p-4 text-sm">
+          <section className="rounded-2xl border border-border bg-surface p-4 text-sm">
             <h2 className="mb-2 text-base font-semibold">{t("profits.breakdown")}</h2>
             {line(t("profits.salesProfit"), tot.sales_profit)}
             {tot.returns_profit !== 0 && line(t("profits.returns"), tot.returns_profit, { minus: true })}
@@ -152,9 +163,9 @@ export default function ProfitsPage() {
             {line(t("profits.gross"), tot.gross, { strong: true })}
             {line(t("profits.expenses"), tot.expenses, { minus: true })}
             {report.expenses_by_category.map((e) => (
-              <div key={`${e.code}-${e.name}`} className="flex items-center justify-between ps-4 text-xs text-muted">
+              <div key={`${e.code}-${e.name}`} className="flex items-center justify-between py-0.5 ps-4 text-xs text-muted">
                 <span>{labelOf(e, t, "expenseCategories")}</span>
-                <span>{formatMoney(e.amount, t)}</span>
+                <span className="tabular-nums">{formatMoney(e.amount, t)}</span>
               </div>
             ))}
             {tot.losses > 0 && line(t("profits.countLosses"), tot.losses, { minus: true })}
@@ -164,26 +175,22 @@ export default function ProfitsPage() {
           </section>
 
           {(tot.no_cost_sales !== 0 || tot.no_cost_items > 0) && (
-            <section className="rounded-xl border border-border p-4 text-sm">
+            <section className="rounded-2xl border border-warning bg-surface p-4 text-sm">
               <div className="flex items-center justify-between">
                 <span className="font-semibold">{t("profits.noCostSales")}</span>
-                <span className="font-semibold">{formatMoney(tot.no_cost_sales, t)}</span>
+                <span className="font-semibold tabular-nums">{formatMoney(tot.no_cost_sales, t)}</span>
               </div>
               <p className="mt-1 text-muted">{t("profits.noCostHint", { count: formatNumber(tot.no_cost_items) })}</p>
             </section>
           )}
           {tot.no_cost_losses > 0 && <p className="text-sm text-warning">{t("profits.noCostLosses", { count: tot.no_cost_losses })}</p>}
 
-          <p className="text-xs text-muted">{t("profits.excludedHint")}</p>
+          <p className="px-1 text-xs text-muted">{t("profits.excludedHint")}</p>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Link href="/profits/costs" className="flex min-h-12 items-center justify-center rounded-xl border border-border text-center text-sm">
-              {t("costs.title")}
-            </Link>
-            <Link href="/records" className="flex min-h-12 items-center justify-center rounded-xl border border-border text-center text-sm">
-              {t("records.title")}
-            </Link>
-          </div>
+          <MenuSection title={t("home.sectionManage")}>
+            <MenuRow href="/profits/costs" icon="money" title={t("costs.title")} />
+            <MenuRow href="/records" icon="log" title={t("records.title")} />
+          </MenuSection>
         </div>
       )}
     </Screen>

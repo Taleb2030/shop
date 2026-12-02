@@ -387,7 +387,8 @@
     "debtNote": "Debt note",
     "confirm": "Confirm sale · {amount}",
     "newSale": "New sale",
-    "confirmShort": "Confirm sale"
+    "confirmShort": "Confirm sale",
+    "noWarranty": "No warranty"
   },
   "sales": {
     "title": "Recent sales",
@@ -467,7 +468,8 @@
     "tradeSold": "The old phone was sold, so its value is refunded in money ({amount}).",
     "tradeBackShort": "Old phone given back",
     "confirm": "Confirm return",
-    "history": "Returns"
+    "history": "Returns",
+    "chooseItems": "Choose what is returned"
   },
   "extraCost": {
     "toggle": "Extra cost (optional): tax, repair…",

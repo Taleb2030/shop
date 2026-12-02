@@ -387,7 +387,8 @@
     "debtNote": "ملاحظة الدين",
     "confirm": "تأكيد البيع · {amount}",
     "newSale": "بيعة جديدة",
-    "confirmShort": "تأكيد البيع"
+    "confirmShort": "تأكيد البيع",
+    "noWarranty": "بلا ضمان"
   },
   "sales": {
     "title": "آخر المبيعات",
@@ -467,7 +468,8 @@
     "tradeSold": "الهاتف القديم بيع، فتُرَدّ قيمته مالاً ({amount}).",
     "tradeBackShort": "أُعيد الهاتف القديم",
     "confirm": "تأكيد الإرجاع",
-    "history": "المرتجعات"
+    "history": "المرتجعات",
+    "chooseItems": "اختر ما يُرجَع"
   },
   "extraCost": {
     "toggle": "تكلفة إضافية (اختيارية): ضريبة، إصلاح…",
