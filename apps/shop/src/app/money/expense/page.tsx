@@ -18,7 +18,7 @@ import {
   type StaffMember,
 } from "@/lib/data";
 import { formatMoney, parseAmount } from "@/lib/format";
-import { supabase } from "@/lib/supabase";
+import { runOrQueue } from "@/lib/offline";
 import { useSession } from "@/lib/useSession";
 
 // المصروف (القسم 2.13 و2.10): تصنيف، ومبلغ، ودفع يُقسَّم على سطر أو أكثر (11.10)،
@@ -109,15 +109,19 @@ export default function ExpensePage() {
     if (offsetLine && (parseAmount(offsetLine.amount) ?? 0) > (loanOpen ?? 0)) return setError(t("errors.loan_offset_exceeds"));
     setBusy(true);
     try {
-      const { error: rpcError } = await supabase().rpc("record_expense", {
-        p_client_id: clientId,
-        p_category_id: categoryId,
-        p_payments: lines.map((l) => ({ method_id: l.methodId, amount: parseAmount(l.amount), reference_no: l.reference || null })),
-        p_staff_subject: subject || null,
-        p_note: note || null,
-      });
-      if (rpcError) return setError(errorMessage(rpcError, t));
-      setDone(t("money.expenseSaved", { amount: formatMoney(total, t) }));
+      const r = await runOrQueue(
+        "record_expense",
+        {
+          p_client_id: clientId,
+          p_category_id: categoryId,
+          p_payments: lines.map((l) => ({ method_id: l.methodId, amount: parseAmount(l.amount), reference_no: l.reference || null })),
+          p_staff_subject: subject || null,
+          p_note: note || null,
+        },
+        "expense",
+        { amount: total },
+      );
+      setDone(r.queued ? t("offline.queued") : t("money.expenseSaved", { amount: formatMoney(total, t) }));
       setClientId(crypto.randomUUID());
       setLines([{ methodId: defaultCash(methods), amount: "", reference: "" }]);
       setNote("");

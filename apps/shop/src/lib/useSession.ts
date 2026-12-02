@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/I18nProvider";
-import { loadSession, routeFor, signOut, signOutReplaced, type SessionInfo } from "./session";
+import { loadSession, readCachedSession, routeFor, signOut, signOutReplaced, type SessionInfo } from "./session";
 
 const HEARTBEAT_MS = 60_000;
 
@@ -33,7 +33,15 @@ export function useSession(page: "app" | "/change-password" | "/locked") {
       try {
         state = await loadSession();
       } catch {
-        return; // بلا إنترنت: نبقى حيث نحن
+        // بلا إنترنت: آخر جلسة ناجحة في هذا الجهاز (القسم 2.18)، والتطبيق يعمل بالعمليات المسموحة.
+        const cached = readCachedSession();
+        if (cached && !cancelled) {
+          const target = routeFor(cached);
+          const here = target === "/" ? "app" : target;
+          if (here !== page) router.replace(target);
+          else setSession((s) => s ?? cached);
+        }
+        return;
       }
       if (cancelled) return;
       if (state.kind === "signed_out") {

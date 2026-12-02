@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Gestion de boutique"
+    "name": "Skolka"
   },
   "common": {
     "loading": "Chargement…",
@@ -345,7 +345,8 @@
     "model_hidden": "Ce modèle est masqué. Affichez-le d’abord dans Paramètres → Modèles privés.",
     "auth_create_failed": "Impossible de créer le compte. Réessayez.",
     "auth_update_failed": "Impossible de changer le mot de passe. Réessayez.",
-    "server_misconfigured": "Erreur de configuration. Contactez Mauri-Alpha."
+    "server_misconfigured": "Erreur de configuration. Contactez Mauri-Alpha.",
+    "offline_not_allowed": "Les échanges nécessitent Internet."
   },
   "sale": {
     "title": "Vendre",
@@ -894,5 +895,49 @@
       "can_buy_used": "Achète d’occasion",
       "last_login_at": "Dernière connexion"
     }
+  },
+  "offline": {
+    "banner": "Hors ligne",
+    "homeHint": "Hors ligne : ventes, dépenses, services et remboursements sont enregistrés sur l’appareil et envoyés au retour de la connexion.",
+    "debtsHint": "Remboursements",
+    "needsInternet": "Cette opération nécessite Internet. Réessayez une fois connecté.",
+    "queued": "Enregistré sur l’appareil ; envoi au retour d’Internet.",
+    "saleQueued": "La vente ({amount}) est enregistrée sur l’appareil et sera envoyée au retour d’Internet. Le numéro de reçu et le PDF viendront après l’envoi, dans « Dernières ventes ».",
+    "pendingCount": "{count} non envoyée(s)",
+    "failedCount": "{count} refusée(s)",
+    "outboxTitle": "Opérations non envoyées",
+    "outboxHint": "Opérations enregistrées hors ligne sur cet appareil. Envoyées automatiquement au retour de la connexion, à leur heure réelle.",
+    "pendingTitle": "En attente",
+    "nonePending": "Rien en attente.",
+    "failedTitle": "Refusées à l’envoi",
+    "failedHint": "Une opération refusée n’a pas été enregistrée. Lisez le motif, puis supprimez-la et ressaisissez-la si besoin.",
+    "delete": "Supprimer",
+    "deleteConfirm": "Oui, supprimer",
+    "sendNow": "Envoyer maintenant",
+    "sending": "Envoi…",
+    "waiting": "Envoi au retour d’Internet.",
+    "syncedTitle": "Ventes envoyées",
+    "openReceipt": "Reçu",
+    "kinds": {
+      "sale": "Vente",
+      "expense": "Dépense",
+      "service": "Service",
+      "debt_payment": "Remboursement"
+    }
+  },
+  "install": {
+    "title": "Ajouter Skolka à l’écran d’accueil",
+    "why": "L’app s’ouvre en plein écran depuis son icône, fonctionne hors ligne, et Safari n’efface pas ses données.",
+    "step1": "Dans Safari, touchez le bouton Partager (carré avec une flèche) en bas. Sinon, touchez ••• puis « Partager ».",
+    "step1Ipad": "Dans Safari, touchez le bouton Partager (carré avec une flèche) en haut. Sinon, touchez ••• puis « Partager ».",
+    "step2": "Faites défiler et touchez « {label} ».",
+    "step3": "Touchez « {add} ». L’icône Skolka apparaît sur l’écran d’accueil ; ouvrez toujours l’app depuis elle.",
+    "addLabel": "Sur l’écran d’accueil",
+    "addButton": "Ajouter",
+    "gotIt": "Compris",
+    "banner": "Ajoutez Skolka à l’écran d’accueil pour qu’il fonctionne hors ligne et garde ses données.",
+    "how": "Comment ?",
+    "installButton": "Installer",
+    "later": "Plus tard"
   }
 }

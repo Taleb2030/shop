@@ -10,3 +10,7 @@
   Permissions-Policy: camera=(self)
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Service Worker: يُفحص في كل فتح حتى يصل التحديث (المرحلة 11).
+/sw.js
+  Cache-Control: no-cache

@@ -14,6 +14,8 @@ import { errorMessage, labelOf } from "@/i18n/labels";
 import { loadCustomerAccount, loadPaymentMethods, type AccountTransaction, type CustomerAccount, type PaymentMethod } from "@/lib/data";
 import { formatDate, formatMoney, parseAmount } from "@/lib/format";
 import { receiptNumber } from "@/lib/receipt";
+import { isOffline } from "@/lib/network";
+import { runOrQueue } from "@/lib/offline";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
 
@@ -245,18 +247,29 @@ function MoneySheet({
     if (!method) return setError(t("errors.invalid_payment_method"));
     if (action === "pay" && usingCredit && value > openTotal) return setError(t("errors.amount_exceeds_debt"));
     if ((action === "withdraw" || usingCredit) && value > credit) return setError(t("errors.insufficient_credit"));
+    // بلا إنترنت: سداد الدين فقط، وبطريقة مالية (11.14)
+    if (isOffline() && (action !== "pay" || usingCredit)) return setError(t("offline.needsInternet"));
     setBusy(true);
     try {
       const fn = action === "pay" ? "record_debt_payment" : action === "deposit" ? "customer_deposit" : "customer_withdrawal";
-      const { data, error: rpcError } = await supabase().rpc(fn, {
+      const args = {
         p_client_id: clientId,
         p_customer_id: customerId,
         p_amount: value,
         p_method_id: method.id,
         p_reference_no: reference || null,
         p_note: note || null,
-      });
-      if (rpcError) return setError(errorMessage(rpcError, t));
+      };
+      let data: unknown;
+      if (action === "pay" && !usingCredit) {
+        const q = await runOrQueue("record_debt_payment", args, "debt_payment", { amount: value });
+        if (q.queued) return onDone(t("offline.queued"));
+        data = q.data;
+      } else {
+        const res = await supabase().rpc(fn, args);
+        if (res.error) return setError(errorMessage(res.error, t));
+        data = res.data;
+      }
       const r = data as { paid?: number; deposit?: number };
       if (action === "pay") {
         onDone(

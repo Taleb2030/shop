@@ -12,7 +12,7 @@
     "test": "npm run test:core && npm run test:db",
     "test:core": "node --test \"packages/core/src/**/*.test.ts\"",
     "test:db": "node --test \"supabase/tests/**/*.test.mjs\"",
-    "db:bundle": "npm run db:bundle:1 && npm run db:bundle:2 && npm run db:bundle:3 && npm run db:bundle:4 && npm run db:bundle:5 && npm run db:bundle:6a && npm run db:bundle:6b && npm run db:bundle:models && npm run db:bundle:cost-a && npm run db:bundle:cost-b && npm run db:bundle:7 && npm run db:bundle:8 && npm run db:bundle:9 && npm run db:bundle:10",
+    "db:bundle": "npm run db:bundle:1 && npm run db:bundle:2 && npm run db:bundle:3 && npm run db:bundle:4 && npm run db:bundle:5 && npm run db:bundle:6a && npm run db:bundle:6b && npm run db:bundle:models && npm run db:bundle:cost-a && npm run db:bundle:cost-b && npm run db:bundle:7 && npm run db:bundle:8 && npm run db:bundle:9 && npm run db:bundle:10 && npm run db:bundle:11",
     "db:bundle:1": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-1-foundation.sql --from 20261126000001 --to 20261126000011",
     "db:bundle:2": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-2-admin-create-shop.sql --from 20261126000012 --to 20261126000012",
     "db:bundle:3": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-3-login.sql --from 20261126000013 --to 20261126000013",
@@ -26,7 +26,8 @@
     "db:bundle:7": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-7-money.sql --from 20261127000021 --to 20261127000021",
     "db:bundle:8": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-8-counts-profits.sql --from 20261201000022 --to 20261201000022",
     "db:bundle:9": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-9-settings.sql --from 20261202000023 --to 20261202000023",
-    "db:bundle:10": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-10-admin-panel.sql --from 20261202000024 --to 20261202000024"
+    "db:bundle:10": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-10-admin-panel.sql --from 20261202000024 --to 20261202000024",
+    "db:bundle:11": "node scripts/bundle-migrations.mjs supabase/sql-editor/phase-11-offline.sql --from 20261202000025 --to 20261202000025"
   },
   "engines": {
     "node": ">=24"

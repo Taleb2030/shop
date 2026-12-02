@@ -33,15 +33,46 @@ export type SessionState =
   | { kind: "device_replaced" }
   | { kind: "ok"; session: SessionInfo };
 
+// آخر جلسة ناجحة في هذا الجهاز: التطبيق يفتح بها عند انقطاع الإنترنت (القسم 2.18).
+const SESSION_KEY = "skolka-session";
+
+export function readCachedSession(): SessionInfo | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as SessionInfo) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedSession(session: SessionInfo | null) {
+  try {
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // التخزين غير متاح: يعمل التطبيق متصلاً فقط
+  }
+}
+
 export async function loadSession(): Promise<SessionState> {
   const sb = supabase();
   const { data } = await sb.auth.getSession();
-  if (!data.session) return { kind: "signed_out" };
+  if (!data.session) {
+    writeCachedSession(null);
+    return { kind: "signed_out" };
+  }
 
   const { data: info, error } = await sb.rpc("my_session");
   if (error) throw error;
-  if (!info) return { kind: "signed_out" };
-  if (info.device !== "ok") return { kind: "device_replaced" };
+  if (!info) {
+    writeCachedSession(null);
+    return { kind: "signed_out" };
+  }
+  if (info.device !== "ok") {
+    writeCachedSession(null);
+    return { kind: "device_replaced" };
+  }
+  writeCachedSession(info as SessionInfo);
   return { kind: "ok", session: info as SessionInfo };
 }
 
@@ -60,11 +91,13 @@ export async function signOut() {
   } catch {
     // بلا إنترنت: الجهاز التالي سيُسأل عن النقل، وهذا مقبول.
   }
+  writeCachedSession(null);
   await sb.auth.signOut({ scope: "local" });
 }
 
 /** نُقلت الجلسة إلى جهاز آخر: خروج محلي فقط (الجهاز النشط الآن هو الآخر). */
 export async function signOutReplaced() {
   setLoginNotice("device_replaced");
+  writeCachedSession(null);
   await supabase().auth.signOut({ scope: "local" });
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { can } from "@phone-shops/core";
@@ -26,6 +27,8 @@ import {
   type Phone,
 } from "@/lib/data";
 import { formatMoney, formatNumber, parseAmount } from "@/lib/format";
+import { isOffline } from "@/lib/network";
+import { listOutbox, reservedStock, runOrQueue } from "@/lib/offline";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
 
@@ -79,6 +82,8 @@ export default function NewSalePage() {
   const [saving, setSaving] = useState(false);
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
   const [credit, setCredit] = useState<{ customerId: string; amount: number } | null>(null);
+  // بيعة حُفظت في الجهاز بلا إنترنت (11.14): رقم الوصل بعد الإرسال
+  const [queued, setQueued] = useState<number | null>(null);
 
   // رصيد الزبون المختار: يظهر «رصيد الزبون» كطريقة دفع إن كان له رصيد (القسم 11.7)
   const chosenCustomerId = customer.kind === "existing" ? customer.customer.id : null;
@@ -99,17 +104,21 @@ export default function NewSalePage() {
     let cancelled = false;
     (async () => {
       try {
-        const [models, phones, accessories, batches, methods] = await Promise.all([
+        const [models, phones, accessories, batches, methods, outbox] = await Promise.all([
           loadModels(),
           loadPhonesInStock(),
           loadAccessories(),
           loadBatches(),
           loadPaymentMethods(),
+          listOutbox(),
         ]);
         if (cancelled) return;
+        // ما في بيعات لم تُرسل بعد لا يُباع مرة ثانية
+        const reserved = reservedStock(outbox);
         const stock: Record<string, number> = {};
         for (const b of batches) stock[b.accessory_id] = (stock[b.accessory_id] ?? 0) + b.quantity_remaining;
-        setCatalog({ models, phones, accessories, stock, methods });
+        for (const [id, qty] of reserved.accessories) stock[id] = Math.max(0, (stock[id] ?? 0) - qty);
+        setCatalog({ models, phones: phones.filter((p) => !reserved.phones.has(p.id)), accessories, stock, methods });
       } catch (err) {
         if (!cancelled) setLoadError(errorMessage(err, t));
       }
@@ -117,7 +126,7 @@ export default function NewSalePage() {
     return () => {
       cancelled = true;
     };
-  }, [session, t]);
+  }, [session, t, queued]);
 
   const modelOf = useCallback((id: string) => catalog?.models.find((m) => m.id === id), [catalog]);
 
@@ -162,6 +171,35 @@ export default function NewSalePage() {
 
   const total = useMemo(() => lines.reduce((s, l) => s + (lineTotal(l) ?? 0), 0), [lines]);
   const paid = useMemo(() => payments.reduce((s, p) => s + (parseAmount(p.amount) ?? 0), 0), [payments]);
+
+  if (queued != null) {
+    return (
+      <Screen>
+        <AppHeader title={t("sale.title")} />
+        <Alert tone="info">{t("offline.saleQueued", { amount: formatMoney(queued, t) })}</Alert>
+        <div className="mt-4 grid gap-2">
+          <Button
+            onClick={() => {
+              setQueued(null);
+              setLines([]);
+              setPayments([]);
+              setCustomerOn(false);
+              setCustomer(EMPTY_CUSTOMER);
+              setDueDate("");
+              setDebtNote("");
+              setNote("");
+              setMessage(null);
+            }}
+          >
+            {t("sale.newSale")}
+          </Button>
+          <Link href="/outbox" className="flex min-h-12 items-center justify-center rounded-xl border border-border">
+            {t("offline.outboxTitle")}
+          </Link>
+        </div>
+      </Screen>
+    );
+  }
 
   if (!session || (!catalog && !loadError)) {
     return (
@@ -235,9 +273,12 @@ export default function NewSalePage() {
             ? { name: customer.name, phone: customer.phone }
             : null;
 
+    // المبادلة تحتاج إنترنت (11.14)
+    if (tradeLine && isOffline()) return setMessage({ tone: "danger", text: t("offline.needsInternet") });
+
     setSaving(true);
     try {
-      const { data, error } = await supabase().rpc("create_sale", {
+      const args = {
         p_client_id: clientId,
         p_items: lines.map((l) =>
           l.kind === "phone"
@@ -270,10 +311,21 @@ export default function NewSalePage() {
             }
           : null,
         p_note: note,
-      });
-      if (error) return setMessage({ tone: "danger", text: errorMessage(error, t) });
+      };
+      if (tradeLine) {
+        const { data, error } = await supabase().rpc("create_sale", args);
+        if (error) return setMessage({ tone: "danger", text: errorMessage(error, t) });
+        setClientId(crypto.randomUUID());
+        router.push(`/sales/receipt?id=${(data as { sale_id: string }).sale_id}`);
+        return;
+      }
+      const r = await runOrQueue<{ sale_id: string }>("create_sale", args, "sale", { amount: total });
       setClientId(crypto.randomUUID());
-      router.push(`/sales/receipt?id=${(data as { sale_id: string }).sale_id}`);
+      if (r.queued) {
+        setQueued(total);
+        return;
+      }
+      router.push(`/sales/receipt?id=${r.data.sale_id}`);
     } catch (err) {
       setMessage({ tone: "danger", text: errorMessage(err, t) });
     } finally {

@@ -10,7 +10,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { errorMessage } from "@/i18n/labels";
 import { loadPaymentMethods, type PaymentMethod } from "@/lib/data";
 import { formatMoney, parseAmount } from "@/lib/format";
-import { supabase } from "@/lib/supabase";
+import { runOrQueue } from "@/lib/offline";
 import { useSession } from "@/lib/useSession";
 
 // الخدمة (القسم 2.13): تصليح، نقل بيانات، فك قفل… مبلغ داخل + طريقة + ملاحظة، وتكلفة اختيارية مع طريقتها.
@@ -75,17 +75,21 @@ export default function ServicePage() {
     if (costOn && !costValue) return setError(t("errors.invalid_amount"));
     setBusy(true);
     try {
-      const { data, error: rpcError } = await supabase().rpc("record_service", {
-        p_client_id: clientId,
-        p_amount: value,
-        p_method_id: methodId,
-        p_reference_no: reference || null,
-        p_note: note || null,
-        p_cost: costOn ? costValue : null,
-        p_cost_method_id: costOn ? costMethodId : null,
-      });
-      if (rpcError) return setError(errorMessage(rpcError, t));
-      setDone(t("money.serviceSaved", { profit: formatMoney((data as { profit: number }).profit, t) }));
+      const r = await runOrQueue<{ profit: number }>(
+        "record_service",
+        {
+          p_client_id: clientId,
+          p_amount: value,
+          p_method_id: methodId,
+          p_reference_no: reference || null,
+          p_note: note || null,
+          p_cost: costOn ? costValue : null,
+          p_cost_method_id: costOn ? costMethodId : null,
+        },
+        "service",
+        { amount: value },
+      );
+      setDone(r.queued ? t("offline.queued") : t("money.serviceSaved", { profit: formatMoney(r.data.profit, t) }));
       setClientId(crypto.randomUUID());
       setAmount("");
       setReference("");

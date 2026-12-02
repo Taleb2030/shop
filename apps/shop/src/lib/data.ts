@@ -1,3 +1,5 @@
+import { cached, cachedOnly } from "./offline";
+import { isNetworkError } from "./network";
 import { supabase } from "./supabase";
 
 // قراءات تطبيق المحل. RLS يحصرها في محل المستخدم، والتكلفة لا تُعاد إلا لمن يحق له (views).
@@ -80,19 +82,23 @@ export function modelLabel(m: Pick<Model, "brand" | "name" | "storage">): string
 }
 
 export async function loadModels(): Promise<Model[]> {
-  return check(
-    await supabase().from("models").select("id, shop_id, brand, name, storage, is_active").order("brand").order("name").order("storage"),
-  );
+  return cached("models", async () => {
+    return check(
+      await supabase().from("models").select("id, shop_id, brand, name, storage, is_active").order("brand").order("name").order("storage"),
+    );
+  });
 }
 
 export async function loadPhonesInStock(): Promise<Phone[]> {
-  return check(
-    await supabase()
-      .from("phones_v")
-      .select("id, model_id, imei, imei2, color, condition, condition_note, source, cost, suggested_price, status, received_at")
-      .eq("status", "in_stock")
-      .order("received_at"),
-  );
+  return cached("phones", async () => {
+    return check(
+      await supabase()
+        .from("phones_v")
+        .select("id, model_id, imei, imei2, color, condition, condition_note, source, cost, suggested_price, status, received_at")
+        .eq("status", "in_stock")
+        .order("received_at"),
+    );
+  });
 }
 
 /** هل IMEI موجود «في المخزون» في المحل (فحص فوري قبل الحفظ)؟ */
@@ -105,16 +111,20 @@ export async function imeiInStock(imei: string): Promise<boolean> {
 }
 
 export async function loadAccessories(): Promise<Accessory[]> {
-  return check(await supabase().from("accessories").select("id, name, category, suggested_price").eq("is_active", true).order("name"));
+  return cached("accessories", async () => {
+    return check(await supabase().from("accessories").select("id, name, category, suggested_price").eq("is_active", true).order("name"));
+  });
 }
 
 export async function loadBatches(): Promise<Batch[]> {
-  return check(
-    await supabase()
-      .from("accessory_batches_v")
-      .select("id, accessory_id, quantity_initial, quantity_remaining, unit_cost, received_at, note, source")
-      .order("received_at"),
-  );
+  return cached("batches", async () => {
+    return check(
+      await supabase()
+        .from("accessory_batches_v")
+        .select("id, accessory_id, quantity_initial, quantity_remaining, unit_cost, received_at, note, source")
+        .order("received_at"),
+    );
+  });
 }
 
 export async function loadOpeningDebts(): Promise<OpeningDebt[]> {
@@ -132,11 +142,51 @@ export async function loadOpeningDebts(): Promise<OpeningDebt[]> {
 export async function searchCustomers(query: string): Promise<Customer[]> {
   const q = query.trim().replace(/[%_,()*]/g, "");
   if (q.length < 2) return [];
-  return check(await supabase().from("customers").select("id, name, phone").ilike("name", `%${q}%`).order("name").limit(8));
+  try {
+    return check(await supabase().from("customers").select("id, name, phone").ilike("name", `%${q}%`).order("name").limit(8));
+  } catch (err) {
+    // بلا إنترنت: البحث في آخر نسخة من قائمة الزبائن
+    if (!isNetworkError(err)) throw err;
+    const all = (await cachedOnly<Customer[]>("customers")) ?? [];
+    const needle = q.toLowerCase();
+    return all.filter((c) => c.name?.toLowerCase().includes(needle)).slice(0, 8);
+  }
+}
+
+export async function loadAllCustomers(): Promise<Customer[]> {
+  return cached("customers", async () => check(await supabase().from("customers").select("id, name, phone").order("name").limit(5000)));
+}
+
+const PREFETCH_KEY = "skolka-prefetch-at";
+
+/**
+ * يحفظ في الجهاز آخر نسخة مما تحتاجه العمليات بلا إنترنت (11.14). من الرئيسية، مرة كل 5 دقائق على الأكثر.
+ */
+export async function prefetchOfflineData(force = false) {
+  try {
+    const last = Number(localStorage.getItem(PREFETCH_KEY) ?? 0);
+    if (!force && Date.now() - last < 5 * 60_000) return;
+    localStorage.setItem(PREFETCH_KEY, String(Date.now()));
+  } catch {
+    // لا شيء
+  }
+  await Promise.allSettled([
+    loadModels(),
+    loadPhonesInStock(),
+    loadAccessories(),
+    loadBatches(),
+    loadPaymentMethods(),
+    loadExpenseCategories(),
+    loadStaff(),
+    loadDebtsOverview(),
+    loadAllCustomers(),
+  ]);
 }
 
 export async function loadPaymentMethods(): Promise<PaymentMethod[]> {
-  return check(await supabase().from("payment_methods").select("id, code, name, kind, is_enabled, sort_order").order("sort_order"));
+  return cached("methods", async () => {
+    return check(await supabase().from("payment_methods").select("id, code, name, kind, is_enabled, sort_order").order("sort_order"));
+  });
 }
 
 // ------------------------------------------------------------------
@@ -155,7 +205,9 @@ export interface DebtOverviewRow {
 }
 
 export async function loadDebtsOverview(): Promise<DebtOverviewRow[]> {
-  return check(await supabase().rpc("debts_overview")) as DebtOverviewRow[];
+  return cached("debts", async () => {
+    return check(await supabase().rpc("debts_overview")) as DebtOverviewRow[];
+  });
 }
 
 export interface AccountDebt {
@@ -199,7 +251,39 @@ export interface CustomerAccount {
 }
 
 export async function loadCustomerAccount(customerId: string): Promise<CustomerAccount> {
-  return check(await supabase().rpc("customer_account", { p_customer_id: customerId })) as CustomerAccount;
+  try {
+    return await cached(`account:${customerId}`, async () => {
+      return check(await supabase().rpc("customer_account", { p_customer_id: customerId })) as CustomerAccount;
+    });
+  } catch (err) {
+    // بلا إنترنت، وحساب لم يُفتح من قبل: من آخر نسخة لقائمة الديون (المجموع فقط، لتسجيل السداد)
+    if (!isNetworkError(err)) throw err;
+    const row = (await cachedOnly<DebtOverviewRow[]>("debts"))?.find((r) => r.customer_id === customerId);
+    if (!row) throw err;
+    return {
+      customer: { id: row.customer_id, name: row.name, phone: row.phone },
+      credit: row.credit,
+      debts: row.open_total
+        ? [
+            {
+              id: `offline-${row.customer_id}`,
+              kind: "sale",
+              amount: row.open_total,
+              remaining: row.open_total,
+              status: "open",
+              due_date: null,
+              created_at: row.oldest_at ?? new Date().toISOString(),
+              note: null,
+              opening_date_pending: false,
+              overdue: row.overdue,
+              sale_id: null,
+              receipt_no: null,
+            },
+          ]
+        : [],
+      transactions: [],
+    };
+  }
 }
 
 export async function loadCustomerCredit(customerId: string): Promise<number> {
@@ -264,7 +348,9 @@ export interface ExpenseCategory {
 }
 
 export async function loadExpenseCategories(): Promise<ExpenseCategory[]> {
-  return check(await supabase().from("expense_categories").select("id, code, name, is_enabled, sort_order").order("sort_order"));
+  return cached("categories", async () => {
+    return check(await supabase().from("expense_categories").select("id, code, name, is_enabled, sort_order").order("sort_order"));
+  });
 }
 
 export interface StaffMember {
@@ -279,12 +365,14 @@ export interface StaffMember {
 }
 
 export async function loadStaff(): Promise<StaffMember[]> {
-  return check(
-    await supabase()
-      .from("staff")
-      .select("id, display_name, role, is_active, can_see_cost, can_buy_used, must_change_password, last_login_at")
-      .order("display_name"),
-  );
+  return cached("staff", async () => {
+    return check(
+      await supabase()
+        .from("staff")
+        .select("id, display_name, role, is_active, can_see_cost, can_buy_used, must_change_password, last_login_at")
+        .order("display_name"),
+    );
+  });
 }
 
 export interface ShopSettings {
@@ -372,7 +460,9 @@ export interface StaffLoans {
 }
 
 export async function loadStaffLoans(): Promise<StaffLoans[]> {
-  return check(await supabase().rpc("staff_loans")) as StaffLoans[];
+  return cached("staffLoans", async () => {
+    return check(await supabase().rpc("staff_loans")) as StaffLoans[];
+  });
 }
 
 /** سلفة بائع مفتوحة (للمالك، أو البائع لنفسه). null = غير مسموح برؤيتها. */

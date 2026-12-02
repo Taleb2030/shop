@@ -20,6 +20,12 @@
     Content-Type = "application/wasm"
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Service Worker: يُفحص في كل فتح حتى يصل التحديث (المرحلة 11).
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 # الكاميرا مسموحة لهذا الموقع فقط.
 [[headers]]
   for = "/*"

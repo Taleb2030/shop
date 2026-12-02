@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { can } from "@phone-shops/core";
 import { Alert, Button, Loading, Screen } from "@/components/ui";
+import { InstallReminder } from "@/components/InstallGuide";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SubscriptionNotice } from "@/components/SubscriptionNotice";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatMoney, formatNumber } from "@/lib/format";
-import { loadBatches, loadOpeningDebts, loadPhonesInStock } from "@/lib/data";
+import { loadBatches, loadOpeningDebts, loadPhonesInStock, prefetchOfflineData } from "@/lib/data";
+import { useOnline } from "@/lib/network";
+import { useOutbox } from "@/lib/offline";
 import type { SessionInfo } from "@/lib/session";
 import { useSession } from "@/lib/useSession";
 import { loadBalances, loadProfitReport, loadTodaySummary, type Balance, type ProfitReport, type TodaySummary } from "@/lib/data";
@@ -66,6 +69,13 @@ export default function Home() {
   const { t } = useI18n();
   const { session, logout } = useSession("app");
   const counts = useCounts(session);
+  const online = useOnline();
+  const outbox = useOutbox();
+
+  // آخر نسخة مما تحتاجه العمليات بلا إنترنت (11.14)
+  useEffect(() => {
+    if (session?.shop.started && online) void prefetchOfflineData();
+  }, [session, online]);
 
   if (!session) {
     return (
@@ -87,12 +97,26 @@ export default function Home() {
       <p className="mt-1 text-sm text-muted">{t(`roles.${staff.role}`)}</p>
 
       <div className="mt-6 flex flex-col gap-3">
+        <InstallReminder />
         <SubscriptionNotice session={session} />
         {!started && <Alert tone="info">{t("home.setupMode")}</Alert>}
-        {started && can(staff, "view_reports") && <OwnerToday />}
+        {started && online && can(staff, "view_reports") && <OwnerToday />}
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      {!online && started && (
+        <div className="mt-6 flex flex-col gap-3">
+          <Alert tone="info">{t("offline.homeHint")}</Alert>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {can(staff, "sell") && <Tile href="/sales/new" title={t("sale.title")} primary />}
+            {can(staff, "record_expense") && <Tile href="/money/expense" title={t("money.actions.expense")} />}
+            {can(staff, "record_service") && <Tile href="/money/service" title={t("money.actions.service")} />}
+            {can(staff, "record_debt_payment") && <Tile href="/debts" title={t("debts.title")} subtitle={t("offline.debtsHint")} />}
+            <Tile href="/outbox" title={t("offline.outboxTitle")} subtitle={outbox.length ? t("offline.pendingCount", { count: outbox.length }) : undefined} />
+          </div>
+        </div>
+      )}
+
+      <div className={`mt-6 grid gap-3 sm:grid-cols-2 ${!online && started ? "hidden" : ""}`}>
         {started && can(staff, "sell") && <Tile href="/sales/new" title={t("sale.title")} primary />}
         {started && <Tile href="/sales" title={t("sales.title")} />}
         {started && <Tile href="/debts" title={t("debts.title")} />}

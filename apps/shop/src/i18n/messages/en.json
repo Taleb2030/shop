@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Shop Manager"
+    "name": "Skolka"
   },
   "common": {
     "loading": "Loading…",
@@ -345,7 +345,8 @@
     "model_hidden": "This model is hidden in settings. Show it first from Settings → Private models.",
     "auth_create_failed": "Could not create the account. Try again.",
     "auth_update_failed": "Could not change the password. Try again.",
-    "server_misconfigured": "Server configuration error. Contact Mauri-Alpha."
+    "server_misconfigured": "Server configuration error. Contact Mauri-Alpha.",
+    "offline_not_allowed": "Trade-ins need an internet connection."
   },
   "sale": {
     "title": "Sell",
@@ -894,5 +895,49 @@
       "can_buy_used": "Buys used",
       "last_login_at": "Last login"
     }
+  },
+  "offline": {
+    "banner": "Offline",
+    "homeHint": "Offline: sales, expenses, services and debt payments are saved on this device and sent automatically when the connection returns.",
+    "debtsHint": "Debt payments",
+    "needsInternet": "This needs an internet connection. Try again when you are back online.",
+    "queued": "Saved on this device; it will be sent when the internet returns.",
+    "saleQueued": "The sale ({amount}) is saved on this device and will be sent when the internet returns. The receipt number and PDF come after sending, in “Recent sales”.",
+    "pendingCount": "{count} not sent yet",
+    "failedCount": "{count} rejected",
+    "outboxTitle": "Unsent operations",
+    "outboxHint": "Operations saved on this device while offline. They are sent automatically when the connection returns, with the time they happened.",
+    "pendingTitle": "Waiting",
+    "nonePending": "Nothing waiting.",
+    "failedTitle": "Rejected when sent",
+    "failedHint": "A rejected operation was not recorded. Read the reason, then delete it and enter it again correctly if needed.",
+    "delete": "Delete",
+    "deleteConfirm": "Yes, delete",
+    "sendNow": "Send now",
+    "sending": "Sending…",
+    "waiting": "Will be sent when the internet returns.",
+    "syncedTitle": "Sales sent",
+    "openReceipt": "Receipt",
+    "kinds": {
+      "sale": "Sale",
+      "expense": "Expense",
+      "service": "Service",
+      "debt_payment": "Debt payment"
+    }
+  },
+  "install": {
+    "title": "Add Skolka to your Home Screen",
+    "why": "The app opens full screen from its icon, works when the internet drops, and Safari will not clear its saved data.",
+    "step1": "In Safari, tap the Share button (a square with an up arrow) at the bottom. If you don’t see it, tap ••• then “Share”.",
+    "step1Ipad": "In Safari, tap the Share button (a square with an up arrow) at the top. If you don’t see it, tap ••• then “Share”.",
+    "step2": "Scroll down the list and tap “{label}”.",
+    "step3": "Tap “{add}”. The Skolka icon appears on your Home Screen; always open the app from it.",
+    "addLabel": "Add to Home Screen",
+    "addButton": "Add",
+    "gotIt": "Got it",
+    "banner": "Add Skolka to your Home Screen so it works offline and keeps its data.",
+    "how": "How?",
+    "installButton": "Install",
+    "later": "Later"
   }
 }

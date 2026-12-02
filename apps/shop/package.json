@@ -9,7 +9,9 @@
     "lint": "eslint",
     "copy:zxing": "node scripts/copy-zxing.mjs",
     "predev": "node scripts/copy-zxing.mjs",
-    "prebuild": "node scripts/copy-zxing.mjs"
+    "prebuild": "node scripts/copy-zxing.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "postbuild": "node scripts/build-sw.mjs"
   },
   "dependencies": {
     "@phone-shops/core": "0.1.0",
@@ -23,6 +25,7 @@
     "write-excel-file": "4.1.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
