@@ -151,3 +151,14 @@ test('not allowed offline: trade-in sales, unknown kinds; the normal checks stil
     assert.match((await expectError(tx, SUBMIT, ['sale', at, JSON.stringify(saleArgs(id()))])).message, /phone_not_in_stock/);
   });
 });
+
+test('review fix: an offline operation is never dated before «Start working»', async () => {
+  await asUser(db, U.emp, async (tx) => {
+    await tx.exec('reset role');
+    await tx.query(`update public.shops set started_at = now() - interval '2 hours' where id = $1`, [SHOP]);
+    await tx.exec('set local role authenticated');
+    const { r } = await one(tx, SUBMIT, ['sale', await hoursAgo(tx, 5), JSON.stringify(saleArgs(id()))]);
+    const { ok } = await one(tx, `select s.sold_at = sh.started_at as ok from public.sales s, public.shops sh where s.id = $1 and sh.id = $2`, [r.sale_id, SHOP]);
+    assert.equal(ok, true);
+  });
+});

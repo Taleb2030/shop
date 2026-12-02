@@ -80,7 +80,15 @@
     "openingDebts": "Opening debts",
     "debtsCount": "{count} debts · {total}",
     "startWorking": "Start working",
-    "startHint": "After entering stock and debts"
+    "startHint": "After entering stock and debts",
+    "newSale": "New sale",
+    "newSaleHint": "Scan a phone or pick a product",
+    "sectionDaily": "Daily operations",
+    "sectionSetup": "Setup",
+    "sectionStock": "Stock",
+    "sectionManage": "Management",
+    "moneyHint": "Balances, owner moves, reconciliation, log",
+    "netToday": "Net profit today"
   },
   "models": {
     "search": "Search for the model (e.g. iPhone 13)",
@@ -112,7 +120,8 @@
       "camera_https": "The camera needs a secure connection (HTTPS). Type the number, or open the app from its official link.",
       "camera_denied": "Camera access was not allowed. Allow it in the browser settings, or type the number.",
       "camera_unavailable": "Could not start the camera. Type the number."
-    }
+    },
+    "startHint": "From the phone box, with the camera"
   },
   "phones": {
     "model": "Model",
@@ -377,7 +386,8 @@
     "dueDate": "Due date",
     "debtNote": "Debt note",
     "confirm": "Confirm sale · {amount}",
-    "newSale": "New sale"
+    "newSale": "New sale",
+    "confirmShort": "Confirm sale"
   },
   "sales": {
     "title": "Recent sales",
@@ -939,5 +949,11 @@
     "how": "How?",
     "installButton": "Install",
     "later": "Later"
+  },
+  "nav": {
+    "label": "Navigation",
+    "home": "Home",
+    "sell": "Sell",
+    "more": "More"
   }
 }

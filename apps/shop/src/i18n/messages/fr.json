@@ -80,7 +80,15 @@
     "openingDebts": "Dettes d'ouverture",
     "debtsCount": "{count} dettes · {total}",
     "startWorking": "Commencer",
-    "startHint": "Après la saisie du stock et des dettes"
+    "startHint": "Après la saisie du stock et des dettes",
+    "newSale": "Nouvelle vente",
+    "newSaleHint": "Scannez un téléphone ou choisissez un produit",
+    "sectionDaily": "Opérations du jour",
+    "sectionSetup": "Mise en place",
+    "sectionStock": "Stock",
+    "sectionManage": "Gestion",
+    "moneyHint": "Soldes, mouvements, rapprochement, journal",
+    "netToday": "Bénéfice net du jour"
   },
   "models": {
     "search": "Rechercher le modèle (par ex. iPhone 13)",
@@ -112,7 +120,8 @@
       "camera_https": "La caméra nécessite une connexion sécurisée (HTTPS). Saisissez le numéro, ou ouvrez l'application depuis son lien officiel.",
       "camera_denied": "L'accès à la caméra n'est pas autorisé. Autorisez-le dans les réglages du navigateur, ou saisissez le numéro.",
       "camera_unavailable": "Impossible de démarrer la caméra. Saisissez le numéro."
-    }
+    },
+    "startHint": "Depuis la boîte, avec la caméra"
   },
   "phones": {
     "model": "Modèle",
@@ -377,7 +386,8 @@
     "dueDate": "Échéance",
     "debtNote": "Note du crédit",
     "confirm": "Confirmer la vente · {amount}",
-    "newSale": "Nouvelle vente"
+    "newSale": "Nouvelle vente",
+    "confirmShort": "Valider la vente"
   },
   "sales": {
     "title": "Dernières ventes",
@@ -939,5 +949,11 @@
     "how": "Comment ?",
     "installButton": "Installer",
     "later": "Plus tard"
+  },
+  "nav": {
+    "label": "Navigation",
+    "home": "Accueil",
+    "sell": "Vendre",
+    "more": "Plus"
   }
 }

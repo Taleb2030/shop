@@ -3,72 +3,35 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { can } from "@phone-shops/core";
-import { Alert, Button, Loading, Screen } from "@/components/ui";
+import { DailyOps, MenuLists, OpTile } from "@/components/AppMenu";
+import { Icon } from "@/components/Icon";
 import { InstallReminder } from "@/components/InstallGuide";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SubscriptionNotice } from "@/components/SubscriptionNotice";
+import { Alert, Button, Loading, Screen } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatMoney, formatNumber } from "@/lib/format";
-import { loadBatches, loadOpeningDebts, loadPhonesInStock, prefetchOfflineData } from "@/lib/data";
+import { labelOf } from "@/i18n/labels";
+import {
+  loadBalances,
+  loadProfitReport,
+  loadTodaySummary,
+  prefetchOfflineData,
+  type Balance,
+  type ProfitReport,
+  type TodaySummary,
+} from "@/lib/data";
+import { formatMoney, formatNumber, todayIso } from "@/lib/format";
 import { useOnline } from "@/lib/network";
 import { useOutbox } from "@/lib/offline";
-import type { SessionInfo } from "@/lib/session";
+import { useMenuCounts } from "@/lib/useCounts";
 import { useSession } from "@/lib/useSession";
-import { loadBalances, loadProfitReport, loadTodaySummary, type Balance, type ProfitReport, type TodaySummary } from "@/lib/data";
-import { todayIso } from "@/lib/format";
-import { labelOf } from "@/i18n/labels";
 
-interface Counts {
-  phones: number;
-  accessories: number;
-  debts: number;
-  debtsTotal: number;
-}
-
-function Tile({ href, title, subtitle, primary }: { href: string; title: string; subtitle?: string; primary?: boolean }) {
-  return (
-    <Link
-      href={href}
-      className={`flex min-h-20 flex-col justify-center rounded-2xl px-4 py-3 active:opacity-70 ${
-        primary ? "bg-primary text-on-primary" : "border border-border bg-surface"
-      }`}
-    >
-      <span className="text-lg font-semibold">{title}</span>
-      {subtitle && <span className={`text-sm ${primary ? "opacity-90" : "text-muted"}`}>{subtitle}</span>}
-    </Link>
-  );
-}
-
-function useCounts(session: SessionInfo | null) {
-  const [counts, setCounts] = useState<Counts | null>(null);
-  useEffect(() => {
-    if (!session) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const [phones, batches, debts] = await Promise.all([loadPhonesInStock(), loadBatches(), loadOpeningDebts()]);
-        if (cancelled) return;
-        setCounts({
-          phones: phones.length,
-          accessories: batches.reduce((s, b) => s + b.quantity_remaining, 0),
-          debts: debts.length,
-          debtsTotal: debts.reduce((s, d) => s + d.remaining, 0),
-        });
-      } catch {
-        // تبقى الأعداد مخفية
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [session]);
-  return counts;
-}
+// الرئيسية (الشاشة 4) بتصميم سكولكا (المرحلة 12): للمالك الربح الصافي والأرصدة أولاً،
+// ثم العمليات اليومية، ثم البضاعة والإدارة. بلا إنترنت: العمليات المسموحة فقط (11.14).
 
 export default function Home() {
   const { t } = useI18n();
   const { session, logout } = useSession("app");
-  const counts = useCounts(session);
+  const counts = useMenuCounts(session);
   const online = useOnline();
   const outbox = useOutbox();
 
@@ -87,82 +50,66 @@ export default function Home() {
 
   const started = session.shop.started;
   const staff = session.staff;
-  const canOpeningDebt = can(staff, "add_opening_debt", { shopStarted: started });
 
   return (
     <Screen>
-      <LanguageSwitcher signedIn />
-      <p className="mt-6 text-muted">{session.shop.name}</p>
-      <h1 className="mt-1 text-2xl font-bold">{t("home.welcome", { name: staff.display_name })}</h1>
-      <p className="mt-1 text-sm text-muted">{t(`roles.${staff.role}`)}</p>
+      <header className="flex items-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-gold-bright">
+          <Icon name="shop" className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-lg font-bold">{session.shop.name}</h1>
+          <p className="truncate text-xs text-muted">
+            {t("home.welcome", { name: staff.display_name })} · {t(`roles.${staff.role}`)}
+          </p>
+        </div>
+        <Link href="/settings" aria-label={t("settings.title")} className="flex size-10 items-center justify-center rounded-xl border border-border bg-surface">
+          <Icon name="gear" className="size-5" />
+        </Link>
+      </header>
 
-      <div className="mt-6 flex flex-col gap-3">
+      <div className="mt-4 flex flex-col gap-3">
         <InstallReminder />
         <SubscriptionNotice session={session} />
         {!started && <Alert tone="info">{t("home.setupMode")}</Alert>}
         {started && online && can(staff, "view_reports") && <OwnerToday />}
       </div>
 
-      {!online && started && (
-        <div className="mt-6 flex flex-col gap-3">
+      {!online && started ? (
+        <div className="mt-5 flex flex-col gap-3">
           <Alert tone="info">{t("offline.homeHint")}</Alert>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {can(staff, "sell") && <Tile href="/sales/new" title={t("sale.title")} primary />}
-            {can(staff, "record_expense") && <Tile href="/money/expense" title={t("money.actions.expense")} />}
-            {can(staff, "record_service") && <Tile href="/money/service" title={t("money.actions.service")} />}
-            {can(staff, "record_debt_payment") && <Tile href="/debts" title={t("debts.title")} subtitle={t("offline.debtsHint")} />}
-            <Tile href="/outbox" title={t("offline.outboxTitle")} subtitle={outbox.length ? t("offline.pendingCount", { count: outbox.length }) : undefined} />
+          <div className="grid grid-cols-2 gap-2.5">
+            {can(staff, "sell") && <OpTile href="/sales/new" icon="sale" title={t("home.newSale")} hint={t("home.newSaleHint")} primary />}
+            {can(staff, "record_debt_payment") && <OpTile href="/debts" icon="debt" title={t("debts.title")} hint={t("offline.debtsHint")} />}
+            {can(staff, "record_expense") && <OpTile href="/money/expense" icon="expense" title={t("money.actions.expense")} />}
+            {can(staff, "record_service") && <OpTile href="/money/service" icon="service" title={t("money.actions.service")} />}
+            <OpTile
+              href="/outbox"
+              icon="upload"
+              title={t("offline.outboxTitle")}
+              hint={outbox.length ? t("offline.pendingCount", { count: outbox.length }) : undefined}
+            />
           </div>
+        </div>
+      ) : (
+        <div className="mt-5 flex flex-col gap-5">
+          <section className="flex flex-col gap-2">
+            <h2 className="px-1 text-xs font-medium tracking-wide text-muted">{started ? t("home.sectionDaily") : t("home.sectionSetup")}</h2>
+            <DailyOps session={session} counts={counts} />
+          </section>
+          <MenuLists session={session} counts={counts} outboxCount={outbox.length} />
         </div>
       )}
 
-      <div className={`mt-6 grid gap-3 sm:grid-cols-2 ${!online && started ? "hidden" : ""}`}>
-        {started && can(staff, "sell") && <Tile href="/sales/new" title={t("sale.title")} primary />}
-        {started && <Tile href="/sales" title={t("sales.title")} />}
-        {started && <Tile href="/debts" title={t("debts.title")} />}
-        {started && <Tile href="/money" title={t("money.title")} />}
-        {started && can(staff, "buy_used") && <Tile href="/stock/buy-used" title={t("buyUsed.title")} />}
-        {can(staff, "receive_stock") && (
-        <Tile
-          href="/stock/phones/new"
-          title={started ? t("home.receivePhones") : t("home.enterPhones")}
-          subtitle={counts ? t("home.phonesCount", { count: formatNumber(counts.phones) }) : undefined}
-        />
-        )}
-        {can(staff, "receive_stock") && (
-        <Tile
-          href="/stock/accessories/new"
-          title={started ? t("home.receiveAccessories") : t("home.enterAccessories")}
-          subtitle={counts ? t("home.accessoriesCount", { count: formatNumber(counts.accessories) }) : undefined}
-        />
-        )}
-        <Tile href="/stock" title={t("home.stock")} />
-        {started && can(staff, "stock_count") && <Tile href="/stock/count" title={t("count.title")} />}
-        {started && can(staff, "view_reports") && <Tile href="/profits" title={t("profits.title")} />}
-        {can(staff, "view_audit_lists") && started && <Tile href="/records" title={t("records.title")} />}
-        {(canOpeningDebt || !started) && (
-          <Tile
-            href="/debts/opening"
-            title={t("home.openingDebts")}
-            subtitle={
-              counts
-                ? t("home.debtsCount", { count: formatNumber(counts.debts), total: formatMoney(counts.debtsTotal, t) })
-                : undefined
-            }
-          />
-        )}
-        {!started && can(staff, "start_shop") && <Tile href="/start" title={t("home.startWorking")} subtitle={t("home.startHint")} primary />}
-        <Tile href="/settings" title={t("settings.title")} />
-      </div>
-
-      <Button variant="ghost" onClick={() => void logout()} className="mt-8">
+      <Button variant="ghost" onClick={() => void logout()} className="mt-6 flex items-center justify-center gap-2">
+        <Icon name="logout" className="size-5" />
         {t("common.signOut")}
       </Button>
     </Screen>
   );
 }
 
-// ملخص اليوم والأرصدة والأرباح للمالك (الشاشة 4)، وتنبيه «لديك N منتجات بلا تكلفة» (القسم 2.14).
+// ملخص اليوم للمالك (الشاشة 4): الربح الصافي بخط كبير، ثم الأرصدة، وتنبيه «لديك N منتجات بلا تكلفة» (القسم 2.14).
 function OwnerToday() {
   const { t } = useI18n();
   const [summary, setSummary] = useState<TodaySummary | null>(null);
@@ -187,49 +134,65 @@ function OwnerToday() {
 
   if (!summary || !balances) return null;
   const total = balances.reduce((s, b) => s + b.expected, 0);
-  const row = (label: string, value: string) => (
-    <div className="flex items-center justify-between py-1">
-      <span className="text-muted">{label}</span>
-      <span className="font-semibold">{value}</span>
-    </div>
-  );
+  const net = profit?.totals.net ?? null;
 
   return (
     <>
-    {profit && profit.missing_cost_count > 0 && (
-      <Link href="/profits/costs" className="rounded-xl border border-warning bg-warning-bg px-4 py-3 text-sm text-warning">
-        ⚠ {t("profits.missingCost", { count: profit.missing_cost_count })}
+      <Link
+        href="/profits"
+        className="relative flex flex-col gap-2.5 overflow-hidden rounded-3xl bg-[radial-gradient(120%_140%_at_85%_0%,var(--primary-2)_0%,var(--primary)_55%,#073d1b_100%)] p-4 text-on-primary"
+      >
+        <span aria-hidden className="pointer-events-none absolute -bottom-16 -start-10 h-28 w-52 rounded-[50%] border-[6px] border-gold-bright opacity-35" />
+        <span className="text-sm opacity-85">{t("home.netToday")}</span>
+        <span className={`text-4xl font-bold tabular-nums ${net != null && net < 0 ? "text-[#ffd2cc]" : ""}`}>
+          {net != null ? formatMoney(net, t) : "—"}
+        </span>
+        <span className="relative flex flex-wrap gap-1.5 text-xs tabular-nums">
+          <span className="rounded-full bg-white/15 px-2.5 py-0.5">
+            {t("today.sales", { count: summary.sales_count })} · {formatNumber(summary.sales_total)}
+          </span>
+          {profit && <span className="rounded-full bg-white/15 px-2.5 py-0.5">{t("profits.gross")} {formatNumber(profit.totals.gross)}</span>}
+          <span className="rounded-full bg-gold-bright px-2.5 py-0.5 font-semibold text-on-gold">
+            {t("today.expenses")} {formatNumber(summary.expenses_total)}
+          </span>
+          {summary.services_total > 0 && (
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5">
+              {t("today.services")} {formatNumber(summary.services_total)}
+            </span>
+          )}
+          {summary.returns_total > 0 && (
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5">
+              {t("today.returns")} {formatNumber(summary.returns_total)}
+            </span>
+          )}
+          {summary.debt_payments_total > 0 && (
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5">
+              {t("today.debtPayments")} {formatNumber(summary.debt_payments_total)}
+            </span>
+          )}
+        </span>
       </Link>
-    )}
-    <section className="rounded-2xl border border-border p-4 text-sm">
-      <h2 className="mb-2 text-base font-semibold">{t("today.title")}</h2>
-      {row(t("today.sales", { count: summary.sales_count }), formatMoney(summary.sales_total, t))}
-      {summary.returns_total > 0 && row(t("today.returns"), formatMoney(summary.returns_total, t))}
-      {row(t("today.services"), formatMoney(summary.services_total, t))}
-      {row(t("today.expenses"), formatMoney(summary.expenses_total, t))}
-      {summary.debt_payments_total > 0 && row(t("today.debtPayments"), formatMoney(summary.debt_payments_total, t))}
-      {profit && (
-        <>
-          <div className="my-2 border-t border-border" />
-          {row(t("profits.gross"), formatMoney(profit.totals.gross, t))}
-          <div className="flex items-center justify-between py-1">
-            <span className="text-muted">{t("profits.net")}</span>
-            <span className={`font-semibold ${profit.totals.net < 0 ? "text-danger" : ""}`}>{formatMoney(profit.totals.net, t)}</span>
-          </div>
-        </>
+
+      {profit && profit.missing_cost_count > 0 && (
+        <Link href="/profits/costs" className="rounded-2xl border border-warning bg-warning-bg px-4 py-3 text-sm text-warning">
+          ⚠ {t("profits.missingCost", { count: profit.missing_cost_count })}
+        </Link>
       )}
-      <div className="my-2 border-t border-border" />
-      <div className="flex items-center justify-between py-1 text-base">
-        <span className="font-semibold">{t("money.balances")}</span>
-        <span className="font-bold">{formatMoney(total, t)}</span>
-      </div>
-      {balances.map((b) => (
-        <div key={b.payment_method_id} className="flex items-center justify-between py-0.5">
-          <span className="text-muted">{labelOf(b, t, "paymentMethods")}</span>
-          <span className={b.expected < 0 ? "text-danger" : ""}>{formatMoney(b.expected, t)}</span>
-        </div>
-      ))}
-    </section>
+
+      <Link href="/money" className="rounded-2xl border border-border bg-surface p-4">
+        <span className="mb-2 flex items-baseline justify-between">
+          <span className="font-semibold">{t("money.balances")}</span>
+          <span className="font-bold tabular-nums">{formatMoney(total, t)}</span>
+        </span>
+        <span className="grid grid-cols-2 gap-2">
+          {balances.map((b) => (
+            <span key={b.payment_method_id} className="rounded-xl bg-surface-2 px-3 py-2">
+              <span className="block truncate text-xs text-muted">{labelOf(b, t, "paymentMethods")}</span>
+              <span className={`block font-semibold tabular-nums ${b.expected < 0 ? "text-danger" : ""}`}>{formatNumber(b.expected)}</span>
+            </span>
+          ))}
+        </span>
+      </Link>
     </>
   );
 }

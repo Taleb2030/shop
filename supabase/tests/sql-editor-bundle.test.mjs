@@ -27,6 +27,7 @@ const PHASES = [
   { file: 'phase-9-settings.sql', from: '20261202000023', to: '20261202000023' },
   { file: 'phase-10-admin-panel.sql', from: '20261202000024', to: '20261202000024' },
   { file: 'phase-11-offline.sql', from: '20261202000025', to: '20261202000025' },
+  { file: 'phase-12-review-fixes.sql', from: '20261202000026', to: '20261202000026' },
 ];
 
 for (const p of PHASES) {

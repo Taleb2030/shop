@@ -209,8 +209,10 @@ export default function LoginPage() {
     <Screen>
       <header className="flex flex-col gap-4">
         <LanguageSwitcher />
-        <div>
-          <h1 className="text-2xl font-bold">{t("app.name")}</h1>
+        <div className="mt-4 flex flex-col items-center gap-3 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/icon-192.png" alt="" className="size-20 rounded-3xl shadow-lg shadow-primary/20" />
+          <h1 className="text-3xl font-bold text-primary">{t("app.name")}</h1>
           <p className="text-muted">{t("login.title")}</p>
         </div>
       </header>

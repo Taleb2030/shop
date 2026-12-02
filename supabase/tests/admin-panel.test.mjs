@@ -382,3 +382,15 @@ test('audit log: who, what, when, which shop; filter by shop; deleted shops keep
     assert.deepEqual(a.map((x) => x.action), ['suspend_shop']);
   });
 });
+
+test('review fix: the panel cannot bypass the audit log with direct writes', async () => {
+  await asAdmin(async (tx) => {
+    assert.match((await expectError(tx, `update public.platform_settings set support_phone = '22200000'`)).message, /permission denied/);
+    assert.match((await expectError(tx, `insert into public.models (shop_id, brand, name, storage) values (null, 'X', 'Y', '1GB')`)).message, /row-level security/);
+    assert.equal((await rows(tx, `update public.models set name = 'x' where id = $1 returning id`, [MODEL])).length, 0);
+    // والدوال المسجَّلة تعمل
+    await tx.query(`select public.admin_update_settings(3000, 14, '22200000')`);
+    await tx.query(`select public.admin_save_model(null, 'X', 'Y', '1GB')`);
+    assert.equal((await one(tx, `select count(*)::int as n from public.admin_audit_log`)).n, 2);
+  });
+});

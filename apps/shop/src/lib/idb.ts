@@ -53,3 +53,8 @@ export function idbDelete(store: Store, key: string): Promise<undefined> {
 export function idbAll<T>(store: Store): Promise<T[]> {
   return run(store, "readonly", (s) => s.getAll() as IDBRequest<T[]>);
 }
+
+/** يحذف كل مفاتيح store التي تبدأ بـ prefix (نسخة مستخدم واحد من البيانات). */
+export function idbDeletePrefix(store: Store, prefix: string): Promise<undefined> {
+  return run(store, "readwrite", (s) => s.delete(IDBKeyRange.bound(prefix, prefix + "￿")));
+}

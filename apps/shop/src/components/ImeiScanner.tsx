@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { extractImei } from "@phone-shops/core";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Alert, Button } from "./ui";
+import { Icon } from "./Icon";
 
 // مسح باركود IMEI بالكاميرا من علبة الهاتف (القسم 2.5). يعمل في Safari على الآيفون عبر HTTPS (القسم 2.18).
 // القارئ (zxing wasm) يُخدَم من التطبيق نفسه: public/zxing/zxing_reader.wasm (scripts/copy-zxing.mjs).
@@ -122,7 +123,7 @@ export function ImeiScanner({ onDetect }: { onDetect: (imei: string) => void }) 
     <div className="flex flex-col gap-3">
       {active ? (
         <>
-          <div className="relative overflow-hidden rounded-xl bg-black">
+          <div className="relative overflow-hidden rounded-2xl bg-black">
             <video ref={videoRef} playsInline muted className="aspect-[4/3] w-full object-cover" />
             <div className="pointer-events-none absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-red-500/80" />
           </div>
@@ -132,7 +133,19 @@ export function ImeiScanner({ onDetect }: { onDetect: (imei: string) => void }) 
           </Button>
         </>
       ) : (
-        <Button onClick={start}>{t("scanner.start")}</Button>
+        <button
+          type="button"
+          onClick={start}
+          className="flex items-center gap-3 rounded-2xl border border-dashed border-primary bg-surface p-3.5 text-start active:opacity-80"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-gold-bright">
+            <Icon name="scan" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold">{t("scanner.start")}</span>
+            <span className="block text-xs text-muted">{t("scanner.startHint")}</span>
+          </span>
+        </button>
       )}
       {error && <Alert>{t(`scanner.errors.${error}`)}</Alert>}
     </div>

@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import { getDeviceId, setLoginNotice } from "./device";
+import { idbDeletePrefix } from "./idb";
 import { supabase } from "./supabase";
 
 // ما تعيده public.my_session() (supabase/migrations/20261126000013_login.sql).
@@ -43,6 +44,22 @@ export function readCachedSession(): SessionInfo | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * عند الخروج: تُمسح نسخة هذا المستخدم من البيانات المحفوظة للعمل بلا إنترنت (المخزون، والزبائن،
+ * والتكلفة للمالك)، فلا تبقى في جهاز مشترك (مراجعة المرحلة 12). العمليات التي لم تُرسل تبقى، وتُرسل
+ * عند دخول صاحبها مرة أخرى.
+ */
+async function clearOfflineData() {
+  const s = readCachedSession();
+  try {
+    localStorage.removeItem("skolka-synced-sales");
+    localStorage.removeItem("skolka-prefetch-at");
+  } catch {
+    // لا شيء
+  }
+  if (s) await idbDeletePrefix("cache", `${s.shop.id}:${s.staff.id}:`).catch(() => {});
 }
 
 function writeCachedSession(session: SessionInfo | null) {
@@ -91,6 +108,7 @@ export async function signOut() {
   } catch {
     // بلا إنترنت: الجهاز التالي سيُسأل عن النقل، وهذا مقبول.
   }
+  await clearOfflineData();
   writeCachedSession(null);
   await sb.auth.signOut({ scope: "local" });
 }
@@ -98,6 +116,7 @@ export async function signOut() {
 /** نُقلت الجلسة إلى جهاز آخر: خروج محلي فقط (الجهاز النشط الآن هو الآخر). */
 export async function signOutReplaced() {
   setLoginNotice("device_replaced");
+  await clearOfflineData();
   writeCachedSession(null);
   await supabase().auth.signOut({ scope: "local" });
 }

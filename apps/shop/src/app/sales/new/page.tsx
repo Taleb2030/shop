@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { can } from "@phone-shops/core";
 import { AppHeader } from "@/components/AppHeader";
+import { Icon } from "@/components/Icon";
 import { CustomerPicker, type CustomerChoice } from "@/components/CustomerPicker";
 import { ImeiScanner } from "@/components/ImeiScanner";
 import { EMPTY_OLD_PHONE, OldPhoneForm, oldPhoneError, type OldPhone } from "@/components/OldPhoneForm";
@@ -341,10 +342,12 @@ export default function NewSalePage() {
       <section className="flex flex-col gap-3">
         <ImeiScanner onDetect={onScan} />
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="secondary" onClick={() => setPicker("phone")}>
+          <Button variant="secondary" onClick={() => setPicker("phone")} className="flex items-center justify-center gap-2 text-sm">
+            <Icon name="phone" className="size-5 text-accent" />
             {t("sale.pickPhone")}
           </Button>
-          <Button variant="secondary" onClick={() => setPicker("accessory")}>
+          <Button variant="secondary" onClick={() => setPicker("accessory")} className="flex items-center justify-center gap-2 text-sm">
+            <Icon name="cable" className="size-5 text-accent" />
             {t("sale.pickAccessory")}
           </Button>
         </div>
@@ -355,7 +358,7 @@ export default function NewSalePage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {lines.map((l) => (
-              <li key={l.key} className="flex flex-col gap-3 rounded-xl border border-border p-3">
+              <li key={l.key} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold" dir="auto">{l.kind === "phone" ? l.label : l.accessory.name}</p>
@@ -439,11 +442,7 @@ export default function NewSalePage() {
 
       {/* ---------- الدفع ---------- */}
       <section className="mt-6 flex flex-col gap-3">
-        <div className="flex items-center justify-between rounded-xl bg-surface px-4 py-3 text-lg font-bold">
-          <span>{t("receipt.total")}</span>
-          <span>{formatMoney(total, t)}</span>
-        </div>
-        <h2 className="font-semibold">{t("sale.payments")}</h2>
+        <h2 className="px-1 text-xs font-medium tracking-wide text-muted">{t("sale.payments")}</h2>
         <div className="flex flex-wrap gap-2">
           {payMethods.map((m) => (
             <button
@@ -451,7 +450,7 @@ export default function NewSalePage() {
               type="button"
               disabled={payments.some((p) => p.method.id === m.id)}
               onClick={() => addPayment(m)}
-              className="min-h-11 rounded-xl border border-border px-3 disabled:opacity-40"
+              className="min-h-10 rounded-full border border-dashed border-border px-3.5 text-sm disabled:opacity-40"
             >
               + {labelOf(m, t, "paymentMethods")}
               {m.kind === "customer_credit" && <span className="ms-1 text-xs opacity-80">({formatMoney(creditAmount, t)})</span>}
@@ -459,9 +458,15 @@ export default function NewSalePage() {
           ))}
         </div>
         {payments.map((p, i) => (
-          <div key={p.method.id} className="flex flex-col gap-2 rounded-xl border border-border p-3">
+          <div key={p.method.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">{labelOf(p.method, t, "paymentMethods")}</span>
+              <span className="flex items-center gap-2 font-semibold">
+                <span
+                  aria-hidden
+                  className={`size-2.5 rounded-full ${p.method.kind === "debt" ? "bg-danger" : p.method.kind === "app" ? "bg-gold-bright" : "bg-primary"}`}
+                />
+                {labelOf(p.method, t, "paymentMethods")}
+              </span>
               <button
                 type="button"
                 onClick={() => setPayments((ps) => ps.filter((_, j) => j !== i))}
@@ -497,7 +502,8 @@ export default function NewSalePage() {
             )}
           </div>
         ))}
-        <p className={`text-sm font-semibold ${remaining === 0 ? "text-primary" : "text-warning"}`}>
+        <p className={`flex items-center gap-1.5 text-sm font-semibold ${remaining === 0 ? "text-info" : "text-warning"}`}>
+          {remaining === 0 && total > 0 && <Icon name="check" className="size-5" />}
           {remaining === 0 ? t("sale.balanced") : remaining > 0 ? t("sale.remaining", { amount: formatMoney(remaining, t) }) : t("sale.overpaid", { amount: formatMoney(-remaining, t) })}
         </p>
       </section>
@@ -531,9 +537,20 @@ export default function NewSalePage() {
         </Field>
       </section>
 
-      <Button onClick={() => void submit()} disabled={saving || lines.length === 0} className="mt-6">
-        {saving ? t("common.saving") : t("sale.confirm", { amount: formatMoney(total, t) })}
-      </Button>
+      {/* المجموع وزر التأكيد ثابتان في الأسفل (تصميم سكولكا) */}
+      <div className="h-24" aria-hidden />
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-md items-center gap-3 px-4 pt-3">
+          <div className="min-w-0 flex-1">
+            <span className="block text-xs text-muted">{t("receipt.total")}</span>
+            <span className="block truncate text-xl font-bold tabular-nums">{formatMoney(total, t)}</span>
+          </div>
+          <Button onClick={() => void submit()} disabled={saving || lines.length === 0} className="flex items-center gap-2 px-5">
+            <Icon name="check" className="size-5" />
+            {saving ? t("common.saving") : t("sale.confirmShort")}
+          </Button>
+        </div>
+      </div>
 
       {/* ---------- النوافذ ---------- */}
       {picker === "phone" && (

@@ -493,7 +493,9 @@ test('Mauri-Alpha cannot read any shop amounts or customers (scenario 12)', asyn
     // لكنها تدير المنصة
     assert.equal((await rows(tx, `select 1 from public.shops`)).length, 3);
     assert.equal((await rows(tx, `select 1 from public.platform_settings`)).length, 1);
-    await tx.query(`insert into public.models (shop_id, brand, name, storage) values (null, 'Xiaomi', 'Redmi 13', '128GB')`);
+    // القائمة العامة عبر الدالة المسجّلة في السجل (المرحلة 10)، لا الكتابة المباشرة (مراجعة المرحلة 12)
+    await tx.query(`select public.admin_save_model(null, 'Xiaomi', 'Redmi 13', '128GB')`);
+    await expectError(tx, `insert into public.models (shop_id, brand, name, storage) values (null, 'Xiaomi', 'Redmi 14', '128GB')`);
     // ولا ترى الموديلات الخاصة مباشرة (تُعرض لاحقاً بأعداد عبر دالة)
     assert.equal((await rows(tx, `select 1 from public.models where shop_id is not null`)).length, 0);
   });

@@ -91,16 +91,24 @@ async function fromCache(request) {
   );
 }
 
+async function cached(request, fallbackToHome) {
+  const hit = await fromCache(request);
+  if (hit || !fallbackToHome) return hit;
+  return (await caches.open(CACHE)).match("/");
+}
+
+// من الشبكة أولاً. إن تأخرت أكثر من 4 ثوانٍ (إنترنت ضعيف جداً) فمن الجهاز، وإن لم يوجد فيه ننتظر الشبكة.
 async function networkFirst(request, fallbackToHome) {
+  const network = fetch(request);
+  network.catch(() => {});
+  const slow = new Promise((resolve) => setTimeout(() => resolve("slow"), 4000));
   try {
-    return await fetch(request);
+    const first = await Promise.race([network, slow]);
+    if (first !== "slow") return first;
+    return (await cached(request, fallbackToHome)) || (await network);
   } catch (err) {
-    const hit = await fromCache(request);
+    const hit = await cached(request, fallbackToHome);
     if (hit) return hit;
-    if (fallbackToHome) {
-      const home = await (await caches.open(CACHE)).match("/");
-      if (home) return home;
-    }
     throw err;
   }
 }

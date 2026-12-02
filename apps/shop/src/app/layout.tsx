@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { BottomNav } from "@/components/BottomNav";
 import { PwaRuntime } from "@/components/PwaRuntime";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { DEFAULT_LOCALE, MESSAGES } from "@/i18n/config";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider>
           <PwaRuntime />
           {children}
+          <BottomNav />
         </I18nProvider>
       </body>
     </html>
