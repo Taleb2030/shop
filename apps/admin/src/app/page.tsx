@@ -1,130 +1,134 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AdminGuard, SignOutButton } from "@/components/AdminGuard";
-import { supabase } from "@/lib/supabase";
-import { formatDate, formatMoney } from "@/lib/format";
+import { useEffect, useState } from "react";
+import { AdminShell } from "@/components/AdminShell";
+import { Alert, Card, Loading, StatusBadge, buttonClass, type ShopStatus } from "@/components/ui";
+import { errorKey, rpc } from "@/lib/api";
+import { formatDate, formatMoney, formatNumber, sinceText, untilText } from "@/lib/format";
+import { expiryWhatsAppUrl } from "@/lib/whatsapp";
 import { errorText, t } from "@/i18n/t";
 
-type ShopStatus = "trial" | "active" | "expired" | "suspended";
+// الرئيسية (القسم 2.17): المحلات حسب الحالة، وينتهي هذا الأسبوع، وإيراد هذا الشهر، والجديدة، والخاملة.
 
-interface ShopRow {
-  id: string;
-  name: string;
-  login_code: string;
-  owner_name: string;
-  owner_phone: string;
-  city: string | null;
-  status: ShopStatus;
-  trial_ends_at: string;
-  paid_until: string | null;
-  monthly_price: number;
-  created_at: string;
+interface Dashboard {
+  by_status: Record<ShopStatus, number>;
+  expiring: { id: string; name: string; owner_name: string; owner_phone: string; monthly_price: number; ends_at: string; status: ShopStatus }[];
+  revenue_month: number;
+  payments_month: number;
+  new_month: { id: string; name: string; created_at: string; status: ShopStatus }[];
+  idle: { id: string; name: string; owner_name: string; owner_phone: string; last_activity: string | null; status: ShopStatus }[];
 }
 
-const STATUS_STYLE: Record<ShopStatus, string> = {
-  active: "bg-success-bg text-success",
-  trial: "bg-warning-bg text-warning",
-  expired: "bg-danger-bg text-danger",
-  suspended: "bg-surface text-muted",
-};
+const STATUSES: ShopStatus[] = ["active", "trial", "expired", "suspended"];
 
-// قائمة بسيطة للمحلات (المرحلة 2). البحث والتصفية وصفحة المحل في المرحلة 10.
-function ShopList() {
-  const [shops, setShops] = useState<ShopRow[] | null>(null);
+export default function DashboardPage() {
+  const [d, setD] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const { data, error: rpcError } = await supabase().rpc("admin_shops");
-      if (cancelled) return;
-      if (rpcError) setError(errorText(rpcError.message));
-      else setShops((data ?? []) as ShopRow[]);
-    })();
+    rpc<Dashboard>("admin_dashboard")
+      .then((x) => !cancelled && setD(x))
+      .catch((err) => !cancelled && setError(errorText(errorKey(err))));
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (error) {
-    return <p role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-danger">{error}</p>;
-  }
-  if (!shops) return <p className="text-muted">{t("common.loading")}</p>;
-  if (shops.length === 0) return <p className="text-muted">{t("shops.empty")}</p>;
-
   return (
-    <>
-      <p className="text-sm text-muted">{t("shops.count", { count: shops.length })}</p>
-      <ul className="mt-3 grid gap-3 md:grid-cols-2">
-        {shops.map((s) => (
-          <li key={s.id} className="rounded-xl border border-border p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="truncate text-lg font-bold">{s.name}</h2>
-                <p className="text-sm text-muted">
-                  {t("shops.loginCode")}: <span dir="ltr" className="font-mono">{s.login_code}</span>
-                </p>
-              </div>
-              <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLE[s.status]}`}>
-                {t(`status.${s.status}`)}
-              </span>
+    <AdminShell
+      title={t("dashboard.title")}
+      action={
+        <Link href="/shops/new" className={`${buttonClass.primary} flex items-center`}>
+          {t("shops.create")}
+        </Link>
+      }
+    >
+      {error && <Alert>{error}</Alert>}
+      {!d && !error && <Loading />}
+      {d && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card title={t("dashboard.byStatus")}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {STATUSES.map((s) => (
+                <Link key={s} href={`/shops?status=${s}`} className="rounded-lg border border-border p-3 text-center hover:bg-surface">
+                  <p className="text-2xl font-bold">{formatNumber(Number(d.by_status[s]))}</p>
+                  <p className="text-sm text-muted">{t(`status.${s}`)}</p>
+                </Link>
+              ))}
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              <div>
-                <dt className="text-muted">{t("shops.owner")}</dt>
-                <dd>
-                  {s.owner_name} · <span dir="ltr">{s.owner_phone}</span>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">{t("shops.city")}</dt>
-                <dd>{s.city ?? "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-muted">{s.paid_until ? t("shops.paidUntil") : t("shops.trialEnds")}</dt>
-                <dd>{formatDate(s.paid_until ?? s.trial_ends_at)}</dd>
-              </div>
-              <div>
-                <dt className="text-muted">{t("shops.monthlyPrice")}</dt>
-                <dd>{formatMoney(s.monthly_price)}</dd>
-              </div>
-              <div>
-                <dt className="text-muted">{t("shops.createdAt")}</dt>
-                <dd>{formatDate(s.created_at)}</dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
+          </Card>
 
-export default function Home() {
-  return (
-    <AdminGuard>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm text-muted">{t("app.name")}</p>
-            <h1 className="text-2xl font-bold">{t("shops.title")}</h1>
-          </div>
-          <div className="flex gap-2">
-            <Link
-              href="/shops/new"
-              className="flex min-h-11 items-center rounded-lg bg-foreground px-4 font-medium text-background"
-            >
-              {t("shops.create")}
-            </Link>
-            <SignOutButton />
-          </div>
-        </header>
-        <section className="mt-6">
-          <ShopList />
-        </section>
-      </main>
-    </AdminGuard>
+          <Card title={t("dashboard.revenue")}>
+            <p className="text-3xl font-bold">{formatMoney(Number(d.revenue_month))}</p>
+            <p className="mt-1 text-sm text-muted">{t("dashboard.paymentsCount", { count: formatNumber(Number(d.payments_month)) })}</p>
+          </Card>
+
+          <Card title={t("dashboard.expiring", { count: d.expiring.length })}>
+            {d.expiring.length === 0 ? (
+              <p className="text-sm text-muted">{t("dashboard.noneExpiring")}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-border">
+                {d.expiring.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-3 py-2">
+                    <Link href={`/shops/view?id=${s.id}`} className="min-w-0">
+                      <p className="truncate font-medium">{s.name}</p>
+                      <p className="text-sm text-muted">
+                        {s.owner_name} · {formatDate(s.ends_at)} ({untilText(s.ends_at)})
+                      </p>
+                    </Link>
+                    <a href={expiryWhatsAppUrl(s)} target="_blank" rel="noopener noreferrer" className={`${buttonClass.small} shrink-0 border-success text-success`}>
+                      {t("dashboard.whatsapp")}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card title={t("dashboard.idle", { count: d.idle.length })}>
+            <p className="-mt-2 mb-2 text-xs text-muted">{t("dashboard.idleHint")}</p>
+            {d.idle.length === 0 ? (
+              <p className="text-sm text-muted">{t("dashboard.noneIdle")}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-border">
+                {d.idle.map((s) => (
+                  <li key={s.id} className="py-2">
+                    <Link href={`/shops/view?id=${s.id}`} className="flex items-center justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{s.name}</span>
+                        <span className="block text-sm text-muted">{t("shops.lastActivity")}: {sinceText(s.last_activity)}</span>
+                      </span>
+                      <StatusBadge status={s.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card title={t("dashboard.newThisMonth", { count: d.new_month.length })}>
+            {d.new_month.length === 0 ? (
+              <p className="text-sm text-muted">{t("dashboard.noneNew")}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-border">
+                {d.new_month.map((s) => (
+                  <li key={s.id} className="py-2">
+                    <Link href={`/shops/view?id=${s.id}`} className="flex items-center justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{s.name}</span>
+                        <span className="block text-sm text-muted">{formatDate(s.created_at)}</span>
+                      </span>
+                      <StatusBadge status={s.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      )}
+    </AdminShell>
   );
 }

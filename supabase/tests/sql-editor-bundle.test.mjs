@@ -25,6 +25,7 @@ const PHASES = [
   { file: 'phase-7-money.sql', from: '20261127000021', to: '20261127000021' },
   { file: 'phase-8-counts-profits.sql', from: '20261201000022', to: '20261201000022' },
   { file: 'phase-9-settings.sql', from: '20261202000023', to: '20261202000023' },
+  { file: 'phase-10-admin-panel.sql', from: '20261202000024', to: '20261202000024' },
 ];
 
 for (const p of PHASES) {

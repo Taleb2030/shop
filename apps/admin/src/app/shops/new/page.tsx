@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FunctionsFetchError, FunctionsHttpError } from "@supabase/supabase-js";
-import { AdminGuard } from "@/components/AdminGuard";
+import { AdminShell } from "@/components/AdminShell";
 import { supabase } from "@/lib/supabase";
 import { errorText, t } from "@/i18n/t";
 
-// إنشاء محل (القسم 2.17). مدة التجربة والسعر تُكتب يدوياً لكل محل (القسم 11).
+// إنشاء محل (القسم 2.17). مدة التجربة والسعر يُملآن من إعدادات اللوحة، ويمكن تغييرهما لكل محل (11.3).
 interface FormState {
   name: string;
   login_code: string;
@@ -76,6 +76,25 @@ async function functionErrorKey(error: unknown): Promise<string> {
 
 function CreateShopForm() {
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [defaults, setDefaults] = useState<Pick<FormState, "trial_days" | "monthly_price">>({ trial_days: "", monthly_price: "" });
+
+  // القيم الافتراضية من الإعدادات، إن لم يكتب شيئاً بعد
+  useEffect(() => {
+    let cancelled = false;
+    supabase()
+      .from("platform_settings")
+      .select("default_monthly_price, default_trial_days")
+      .single()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        const d = { trial_days: data.default_trial_days?.toString() ?? "", monthly_price: data.default_monthly_price?.toString() ?? "" };
+        setDefaults(d);
+        setForm((f) => ({ ...f, trial_days: f.trial_days || d.trial_days, monthly_price: f.monthly_price || d.monthly_price }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,7 +131,7 @@ function CreateShopForm() {
         return;
       }
       setCreatedCode((data as { login_code: string }).login_code);
-      setForm(EMPTY); // كلمة المرور لا تبقى في الذاكرة بعد الإنشاء
+      setForm({ ...EMPTY, ...defaults }); // كلمة المرور لا تبقى في الذاكرة بعد الإنشاء
       setShowPassword(false);
     } catch {
       setError(errorText("network"));
@@ -138,7 +157,7 @@ function CreateShopForm() {
           >
             {t("createShop.createAnother")}
           </button>
-          <Link href="/" className="flex min-h-11 items-center rounded-lg border border-border px-4">
+          <Link href="/shops" className="flex min-h-11 items-center rounded-lg border border-border px-4">
             {t("createShop.backToList")}
           </Link>
         </div>
@@ -253,18 +272,17 @@ function CreateShopForm() {
 
 export default function NewShopPage() {
   return (
-    <AdminGuard>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        <header className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">{t("createShop.title")}</h1>
-          <Link href="/" className="flex min-h-11 items-center rounded-lg border border-border px-4 text-sm">
-            {t("common.back")}
-          </Link>
-        </header>
-        <div className="mt-6">
-          <CreateShopForm />
-        </div>
-      </main>
-    </AdminGuard>
+    <AdminShell
+      title={t("createShop.title")}
+      action={
+        <Link href="/shops" className="flex min-h-11 items-center rounded-lg border border-border px-4 text-sm">
+          {t("common.back")}
+        </Link>
+      }
+    >
+      <div className="max-w-3xl">
+        <CreateShopForm />
+      </div>
+    </AdminShell>
   );
 }
