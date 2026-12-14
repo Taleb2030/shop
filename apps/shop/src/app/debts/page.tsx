@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { can } from "@phone-shops/core";
 import { AppHeader } from "@/components/AppHeader";
+import { MenuRow, MenuSection } from "@/components/AppMenu";
+import { EmptyState, Hero, HeroChip, IconBadge, Pill, SectionTitle } from "@/components/design";
+import { Icon } from "@/components/Icon";
 import { Alert, Loading, Screen, inputClass } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { errorMessage } from "@/i18n/labels";
@@ -70,75 +73,73 @@ export default function DebtsPage() {
       <AppHeader title={t("debts.title")} />
       {error && <Alert>{error}</Alert>}
 
-      <div className="mb-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-surface px-4 py-3">
-          <p className="text-sm text-muted">{t("debts.totalOpen")}</p>
-          <p className="text-lg font-bold">{formatMoney(total, t)}</p>
+      <div className="flex flex-col gap-4">
+        <Hero label={t("debts.totalOpen")} value={formatMoney(total, t)}>
+          <HeroChip>{t("debts.customersCount", { count: (rows ?? []).filter((r) => r.open_total > 0).length })}</HeroChip>
+          {lateCount > 0 && <HeroChip gold>{t("debts.overdueCustomers")}: {lateCount}</HeroChip>}
+        </Hero>
+
+        <div className="relative">
+          <Icon name="users" className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("debts.search")} className={`${inputClass} ps-11`} />
         </div>
-        <div className={`rounded-xl px-4 py-3 ${lateCount ? "bg-danger-bg text-danger" : "bg-surface"}`}>
-          <p className="text-sm opacity-80">{t("debts.overdueCustomers")}</p>
-          <p className="text-lg font-bold">{lateCount}</p>
-        </div>
-      </div>
 
-      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("debts.search")} className={`${inputClass} mb-3`} />
-
-      {canOpening && (
-        <Link href="/debts/opening" className="mb-4 block text-sm text-primary underline">
-          {t("home.openingDebts")}
-        </Link>
-      )}
-
-      {loans.length > 0 && (
-        <section className="mb-5">
-          <h2 className="mb-2 font-semibold">{t("debts.staffLoans")}</h2>
-          <ul className="flex flex-col gap-2">
-            {loans.map((l) => (
-              <li key={l.staff_id} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3">
-                <div>
-                  <p className="font-semibold">{l.display_name}</p>
-                  <p className="text-sm text-muted">{t("debts.kinds.loan")}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold">{formatMoney(l.open_total, t)}</span>
+        {loans.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <SectionTitle>{t("debts.staffLoans")}</SectionTitle>
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+              {loans.map((l) => (
+                <li key={l.staff_id} className="flex items-center gap-3 px-4 py-3">
+                  <IconBadge name="money" tone="gold" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{l.display_name}</p>
+                    <p className="text-xs text-muted">{t("debts.kinds.loan")}</p>
+                  </div>
+                  <span className="font-bold tabular-nums">{formatMoney(l.open_total, t)}</span>
                   {session.shop.started && can(session.staff, "record_debt_payment") && (
-                    <button type="button" onClick={() => setRepaying(l)} className="rounded-lg border border-border px-3 py-1.5 text-sm">
+                    <button type="button" onClick={() => setRepaying(l)} className="shrink-0 rounded-xl border border-border px-3 py-1.5 text-sm">
                       {t("debts.recordPayment")}
                     </button>
                   )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      {filtered.length === 0 ? (
-        <p className="text-muted">{t("debts.noneOpen")}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {filtered.map((r) => (
-            <li key={r.customer_id}>
-              <Link
-                href={`/debts/customer?id=${r.customer_id}`}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 active:opacity-70 ${
-                  r.overdue ? "border-danger bg-danger-bg" : "border-border"
-                }`}
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{r.name ?? r.phone}</p>
-                  <p className="text-sm text-muted">
-                    {r.open_count > 0 && t("debts.countDebts", { count: r.open_count })}
-                    {r.overdue && <span className="ms-2 font-semibold text-danger">{t("debts.overdue")}</span>}
-                    {r.credit > 0 && <span className="ms-2 text-primary">{t("debts.creditShort", { amount: formatMoney(r.credit, t) })}</span>}
-                  </p>
-                </div>
-                {r.open_total > 0 && <span className="shrink-0 font-bold">{formatMoney(r.open_total, t)}</span>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+        <section className="flex flex-col gap-2">
+          <SectionTitle>{t("debts.customersTitle")}</SectionTitle>
+          {filtered.length === 0 ? (
+            <EmptyState icon="debt" title={t("debts.noneOpen")} />
+          ) : (
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+              {filtered.map((r) => (
+                <li key={r.customer_id}>
+                  <Link href={`/debts/customer?id=${r.customer_id}`} className="flex items-center gap-3 px-4 py-3 active:bg-surface-2">
+                    <IconBadge name="users" tone={r.overdue ? "danger" : "brand"} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{r.name ?? r.phone}</p>
+                      <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                        {r.open_count > 0 && <span>{t("debts.countDebts", { count: r.open_count })}</span>}
+                        {r.overdue && <Pill tone="danger">{t("debts.overdue")}</Pill>}
+                        {r.credit > 0 && <Pill tone="gold">{t("debts.creditShort", { amount: formatMoney(r.credit, t) })}</Pill>}
+                      </p>
+                    </div>
+                    {r.open_total > 0 && <span className="shrink-0 font-bold tabular-nums">{formatMoney(r.open_total, t)}</span>}
+                    <Icon name="chevron" className="size-5 shrink-0 text-muted ltr:rotate-180" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {canOpening && (
+          <MenuSection title={t("home.sectionManage")}>
+            <MenuRow href="/debts/opening" icon="users" title={t("home.openingDebts")} />
+          </MenuSection>
+        )}
+      </div>
 
       {repaying && (
         <StaffLoanPaymentSheet

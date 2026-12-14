@@ -234,7 +234,9 @@
     "paidWithDeposit": "Payment of {paid} recorded; the extra {deposit} was added to the customer’s credit.",
     "oldestFirst": "Total {total}. The payment goes to the oldest debt first.",
     "extraAsDeposit": "The amount above the debt ({amount}) is kept as the customer’s credit.",
-    "staffLoans": "Seller advances"
+    "staffLoans": "Seller advances",
+    "customersCount": "{count} customers owing",
+    "customersTitle": "Customers"
   },
   "start": {
     "explain": "Enter the money there is right now in each payment method: cash in the till and each app balance.",

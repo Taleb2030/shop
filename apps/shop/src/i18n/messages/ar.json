@@ -234,7 +234,9 @@
     "paidWithDeposit": "سُجّل سداد {paid}، والزائد {deposit} أُضيف إلى رصيد الزبون.",
     "oldestFirst": "المجموع {total}. الدفعة تُخصم من أقدم دين أولاً.",
     "extraAsDeposit": "الزائد عن الدين ({amount}) يُحفظ في رصيد الزبون.",
-    "staffLoans": "سلف البائعين"
+    "staffLoans": "سلف البائعين",
+    "customersCount": "{count} زبون عليه دين",
+    "customersTitle": "الزبائن"
   },
   "start": {
     "explain": "اكتب المال الموجود الآن في كل طريقة دفع: النقد في الصندوق، ورصيد كل تطبيق.",

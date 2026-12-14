@@ -234,7 +234,9 @@
     "paidWithDeposit": "Paiement de {paid} enregistré ; le surplus de {deposit} a été ajouté au solde du client.",
     "oldestFirst": "Total {total}. Le paiement va d’abord à la dette la plus ancienne.",
     "extraAsDeposit": "Le montant au-delà de la dette ({amount}) est gardé comme solde du client.",
-    "staffLoans": "Avances des vendeurs"
+    "staffLoans": "Avances des vendeurs",
+    "customersCount": "{count} clients débiteurs",
+    "customersTitle": "Clients"
   },
   "start": {
     "explain": "Saisissez l'argent disponible maintenant dans chaque moyen de paiement : les espèces en caisse et le solde de chaque application.",

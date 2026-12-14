@@ -1,0 +1,23 @@
+# نشر لوحة Mauri-Alpha (apps/admin) كموقع ثانٍ في Netlify، من نفس المستودع.
+#
+# Netlify يقرأ هذا الملف قبل netlify.toml في جذر المستودع (الذي يبني تطبيق المحل)،
+# لأن «Package directory» في إعدادات موقع اللوحة = apps/admin.
+# اللوحة تعمل بخادم Next.js، فيجهّزها Netlify تلقائياً (OpenNext).
+#
+# في Netlify ← Environment variables: NEXT_PUBLIC_SUPABASE_URL وNEXT_PUBLIC_SUPABASE_ANON_KEY فقط
+# (من apps/admin/.env.local). لا مفتاح service role أبداً.
+
+[build]
+  command = "npm run build -w admin"
+  publish = "apps/admin/.next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# اللوحة لا تُعرض داخل مواقع أخرى
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

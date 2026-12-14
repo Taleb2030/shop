@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { can } from "@phone-shops/core";
 import { AppHeader } from "@/components/AppHeader";
+import { EmptyState, Hero, HeroChip, IconBadge, SectionTitle } from "@/components/design";
+import { Icon } from "@/components/Icon";
 import { CustomerPicker, type CustomerChoice } from "@/components/CustomerPicker";
 import { Sheet } from "@/components/Sheet";
 import { Alert, Button, Field, Loading, Screen, inputClass } from "@/components/ui";
@@ -60,44 +62,54 @@ export default function OpeningDebtsPage() {
   return (
     <Screen>
       <AppHeader title={t("home.openingDebts")} />
-      <p className="text-sm text-muted">{started ? t("debts.afterStartHint") : t("debts.setupHint")}</p>
+      <p className="-mt-2 mb-4 text-sm text-muted">{started ? t("debts.afterStartHint") : t("debts.setupHint")}</p>
 
-      {canAdd && (
-        <Button onClick={() => setAdding(true)} className="mt-4">
-          {t("debts.add")}
-        </Button>
-      )}
+      <div className="flex flex-col gap-4">
+        <Hero label={t("home.openingDebts")} value={formatMoney(total, t)}>
+          <HeroChip>{t("debts.list", { count: debts.length })}</HeroChip>
+        </Hero>
 
-      <div className="mt-6 flex items-center justify-between">
-        <h2 className="font-semibold">{t("debts.list", { count: debts.length })}</h2>
-        <span className="font-semibold">{formatMoney(total, t)}</span>
+        {canAdd && (
+          <Button onClick={() => setAdding(true)} className="flex items-center justify-center gap-2">
+            <Icon name="users" className="size-5" />
+            {t("debts.add")}
+          </Button>
+        )}
+
+        {debts.length === 0 ? (
+          <EmptyState icon="users" title={t("debts.none")} />
+        ) : (
+          <section className="flex flex-col gap-2">
+            <SectionTitle>{t("debts.list", { count: debts.length })}</SectionTitle>
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+              {debts.map((d) => (
+                <li key={d.id} className="flex items-center gap-3 px-4 py-3">
+                  <IconBadge name="users" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{d.customer?.name}</p>
+                    <p className="truncate text-xs text-muted">
+                      {d.customer?.phone && (
+                        <>
+                          <bdi dir="ltr">{d.customer.phone}</bdi>
+                          {" · "}
+                        </>
+                      )}
+                      {d.opening_date_pending ? t("debts.dateAtStart") : formatDate(d.created_at, locale)}
+                      {d.note && ` · ${d.note}`}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-semibold tabular-nums">{formatMoney(d.remaining, t)}</span>
+                  {canEdit && (
+                    <button type="button" onClick={() => setEditing(d)} className="shrink-0 rounded-xl border border-border px-3 py-1.5 text-sm">
+                      {t("common.edit")}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
-      {debts.length === 0 ? (
-        <p className="mt-2 text-muted">{t("debts.none")}</p>
-      ) : (
-        <ul className="mt-3 flex flex-col gap-2">
-          {debts.map((d) => (
-            <li key={d.id} className="rounded-xl border border-border px-4 py-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-semibold">{d.customer?.name}</p>
-                  {d.customer?.phone && <p className="text-sm text-muted" dir="ltr">{d.customer.phone}</p>}
-                </div>
-                <span className="shrink-0 font-semibold">{formatMoney(d.remaining, t)}</span>
-              </div>
-              <p className="mt-1 text-sm text-muted">
-                {d.opening_date_pending ? t("debts.dateAtStart") : formatDate(d.created_at, locale)}
-                {d.note && ` · ${d.note}`}
-              </p>
-              {canEdit && (
-                <button type="button" onClick={() => setEditing(d)} className="mt-2 rounded-lg border border-border px-3 py-1.5 text-sm">
-                  {t("common.edit")}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
 
       {adding && <AddDebtSheet started={started} onClose={() => setAdding(false)} onSaved={done} />}
       {editing && <EditDebtSheet debt={editing} onClose={() => setEditing(null)} onSaved={done} />}
